@@ -12,7 +12,7 @@ const postPrerenderRoutes = publishedNewestFirst(
   readdirSync(articlesDir)
     .filter((name) => name.endsWith('.md'))
     .map((name) => parseArticle(name.replace(/\.md$/, ''), readFileSync(path.join(articlesDir, name), 'utf8')))
-).map((post) => `/writing/${post.id}`);
+).map((post) => `/blog/${post.id}`);
 
 /**
  * The prerender script is bundled for the browser, so it loads react-dom/server.browser,
@@ -57,7 +57,7 @@ export default defineConfig(() => {
       vitePrerenderPlugin({
         renderTarget: '#root',
         prerenderScript: path.resolve(__dirname, 'src/prerender.tsx'),
-        additionalPrerenderRoutes: ['/blog', ...postPrerenderRoutes],
+        additionalPrerenderRoutes: ['/blog', '/writing', ...postPrerenderRoutes],
         previewMiddlewareFallback: '/index.html',
       }),
     ],

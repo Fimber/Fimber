@@ -1,19 +1,22 @@
-import { useState, type CSSProperties, type MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import {
   ABOUT_NOW,
   ABOUT_STATS,
   CLIENT_WORDMARKS,
   CONTACT_EMAIL,
-  SERVICE_MODES,
+  SERVICES,
   SOCIALS,
   RECOMMENDATIONS_URL,
   TESTIMONIALS,
   WORK,
-  type ServiceMode,
   type WorkItem,
 } from '../data/site';
+import type { BlogPost } from '../types';
+import { postPath } from '../siteConfig';
 import { chars, delay } from '../lib/motion';
+import { formatPostDate, readMinutes } from '../lib/postMeta';
 import WorkCard from '../components/WorkCard';
+import ContactForm from '../components/ContactForm';
 
 /** In `npm run dev` only, empty outcome and quote slots show placeholders so you can see where they go. */
 const SHOW_TODOS = import.meta.env.DEV;
@@ -29,7 +32,6 @@ const PLACEHOLDER_QUOTES = !SHOW_TODOS
     }));
 
 const PORTRAIT = '/images/fimber-portrait.webp';
-const LINKEDIN_URL = SOCIALS.find((s) => s.label === 'LinkedIn')?.href ?? 'https://www.linkedin.com/in/fimber-elemuwa';
 
 const ABOUT_TEXT =
   'Trained in a microbiology lab, now running content for developer tools. The lab taught me to break systems into parts, test every claim and turn what I find into a plan a whole team can follow.';
@@ -58,8 +60,8 @@ function Arrow({ down = false, size = 20 }: { down?: boolean; size?: number }) {
 
 const wrap = 'max-w-[1360px] mx-auto px-5 md:px-10 box-border';
 
-export default function HomePage() {
-  const [mode, setMode] = useState<ServiceMode>('strategy');
+export default function HomePage({ posts }: { posts: BlogPost[] }) {
+  const latest = posts.filter((p) => p.status === 'published').slice(0, 3);
   const base = 0.1;
   const quotes = TESTIMONIALS.length > 0 ? TESTIMONIALS : PLACEHOLDER_QUOTES;
   const d = (n: number) => delay(base + n);
@@ -157,30 +159,20 @@ export default function HomePage() {
 
       {/* ---------- Services ---------- */}
       <section id="services" className={`${wrap} pt-24 md:pt-[140px] pb-14 scroll-mt-6`}>
-        <div className="flex flex-wrap items-end justify-between gap-8 mb-14">
-          <div>
-            <Label>01 / Services</Label>
-            <h2 className="fe-clip m-0 font-display uppercase leading-[0.92] tracking-[-0.04em]" style={{ fontSize: 'clamp(44px, 6.5vw, 96px)' }}>
-              Strategy first.<br />Then the craft.
-            </h2>
-          </div>
-          <div className="fe-zoom flex p-1.5 gap-1 border border-paper/25 rounded-full" role="group" aria-label="Switch mode">
-            {(['strategy', 'content'] as const).map((m) => (
-              <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m}
-                className={`min-h-12 px-[26px] rounded-full mono text-sm !tracking-[0.08em] transition-colors duration-400 cursor-pointer ${
-                  mode === m ? 'bg-lime text-ink' : 'bg-transparent text-paper'
-                }`}>
-                {m}
-              </button>
-            ))}
-          </div>
+        <div className="mb-14">
+          <Label>01 / Services</Label>
+          <h2 className="fe-clip m-0 font-display uppercase leading-[0.92] tracking-[-0.04em]" style={{ fontSize: 'clamp(44px, 6.5vw, 96px)' }}>
+            Strategy first.<br />Then the craft.
+          </h2>
         </div>
         <div className="fe-reveal border-t line">
-          {SERVICE_MODES[mode].map((s, i) => (
-            <div key={`${mode}-${i}`} className="fe-row fe-in grid gap-x-6 gap-y-2 items-baseline py-8 border-b line grid-cols-[48px_minmax(0,1fr)] md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1.2fr)]"
+          {SERVICES.map((s, i) => (
+            <div key={s.title} className="fe-row fe-in grid gap-x-6 gap-y-2 items-baseline py-8 border-b line grid-cols-[48px_minmax(0,1fr)] md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1.2fr)]"
               style={delay(i * 0.09)}>
               <span className="font-mono text-sm text-lime">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="m-0 font-display font-bold tracking-[-0.03em]" style={{ fontSize: 'clamp(24px, 2.6vw, 38px)' }}>{s.title}</h3>
+              <h3 className="m-0 font-display font-bold tracking-[-0.03em]" style={{ fontSize: 'clamp(24px, 2.6vw, 38px)' }}>
+                {s.href ? <a href={s.href} className="no-underline hover:text-lime transition-colors">{s.title}</a> : s.title}
+              </h3>
               <p className="m-0 text-lg leading-normal text-body col-start-2 md:col-start-3">{s.description}</p>
             </div>
           ))}
@@ -201,9 +193,9 @@ export default function HomePage() {
           </p>
         </div>
         <div className="grid gap-7" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))' }}>
-          {WORK.map((w: WorkItem, i) => (
-            <div key={w.title} className="fe-reveal">
-              <WorkCard w={w} index={i} />
+          {WORK.map((w: WorkItem) => (
+            <div key={w.client} className="fe-reveal">
+              <WorkCard w={w} />
             </div>
           ))}
         </div>
@@ -261,6 +253,40 @@ export default function HomePage() {
               </span>
             </a>
           )}
+        </section>
+      )}
+
+      {/* ---------- Latest blog posts ---------- */}
+      {latest.length > 0 && (
+        <section id="blog" aria-labelledby="fe-latest" className={`${wrap} pt-24 md:pt-[120px] pb-5 scroll-mt-6`}>
+          <p className="fe-slide mono text-[13px] text-lime m-0 mb-4">From the blog</p>
+          <div className="flex flex-wrap items-end justify-between gap-6 mb-14">
+            <h2 id="fe-latest" className="fe-clip m-0 font-display uppercase leading-[0.92] tracking-[-0.04em]" style={{ fontSize: 'clamp(44px, 6.5vw, 96px)' }}>
+              Latest<br /><span className="text-lime">posts</span>
+            </h2>
+            <a href="/blog" className="fe-slide inline-flex items-center gap-2.5 min-h-11 font-semibold no-underline hover:text-lime transition-colors">
+              All posts
+              <span className="fe-arrow w-9 h-9 rounded-full bg-lime text-ink inline-flex items-center justify-center"><Arrow size={16} /></span>
+            </a>
+          </div>
+          <div className="grid gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' }}>
+            {latest.map((p) => (
+              <a key={p.id} href={postPath(p.id)}
+                className="fe-reveal fe-card flex flex-col justify-between gap-8 p-7 box-border border border-paper/15 rounded-3xl bg-card no-underline text-paper">
+                <div>
+                  <p className="m-0 mb-2.5 mono text-[13px] !tracking-[0.08em] text-lime">
+                    <time dateTime={p.date.slice(0, 10)}>{formatPostDate(p.date)}</time> · {readMinutes(p)} min read
+                  </p>
+                  <h3 className="fe-title m-0 mb-3 font-display font-bold text-[26px] leading-[1.12] tracking-[-0.03em]">{p.title}</h3>
+                  <p className="m-0 leading-normal text-body line-clamp-3">{p.excerpt}</p>
+                </div>
+                <span className="inline-flex items-center gap-2.5 font-semibold">
+                  Read the post
+                  <span className="fe-arrow w-9 h-9 rounded-full bg-lime text-ink inline-flex items-center justify-center"><Arrow size={16} /></span>
+                </span>
+              </a>
+            ))}
+          </div>
         </section>
       )}
 
@@ -351,11 +377,14 @@ export default function HomePage() {
                 <textPath href="#fe-circ2" textLength={596} lengthAdjust="spacing">Available for select projects · Reply within a day · </textPath>
               </text>
             </svg>
-            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Let's talk on LinkedIn (opens in a new tab)"
+            <a href="#contact-form" onClick={(e) => scrollTo(e, 'contact-form')} aria-label="Let's talk: go to the contact form"
               className="fe-btn absolute inset-7 rounded-full bg-lime text-ink flex items-center justify-center text-center px-5 no-underline font-display text-[22px] leading-[1.05] uppercase tracking-[-0.02em]">
               Let&apos;s talk
             </a>
           </div>
+        </div>
+        <div id="contact-form" className="fe-reveal mt-14 max-w-[880px] scroll-mt-6">
+          <ContactForm />
         </div>
         {socials.length > 0 && (
           <nav aria-label="Social" className="fe-reveal flex flex-wrap gap-3 mt-14">

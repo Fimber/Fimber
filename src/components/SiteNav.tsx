@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { NAV_LINKS, isActiveNav } from '../lib/nav';
 
 interface SiteNavProps {
   pathname: string;
@@ -7,24 +8,7 @@ interface SiteNavProps {
   delay?: string;
 }
 
-const HOME_LINKS = [
-  { label: '01 Services', href: '/#services' },
-  { label: '02 Work', href: '/#work' },
-  { label: '03 About', href: '/#about' },
-  { label: '04 Contact', href: '/#contact' },
-  { label: '05 Blog', href: '/blog' },
-];
-
-const PAGE_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'Work', href: '/#work' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'Contact', href: '/#contact' },
-];
-
 export default function SiteNav({ pathname, onNavigate, delay = '0.1s' }: SiteNavProps) {
-  const links = pathname === '/' ? HOME_LINKS : PAGE_LINKS;
-
   const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     onNavigate(href);
@@ -39,8 +23,8 @@ export default function SiteNav({ pathname, onNavigate, delay = '0.1s' }: SiteNa
         FE<span className="text-lime">.</span>
       </a>
       <nav aria-label="Primary" className="flex flex-wrap gap-x-7 gap-y-2 mono text-[13px] !tracking-[0.08em]">
-        {links.map((l) => {
-          const active = l.href === pathname;
+        {NAV_LINKS.map((l) => {
+          const active = isActiveNav(l.href, pathname);
           return (
             <a
               key={l.href + l.label}

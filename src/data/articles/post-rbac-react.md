@@ -97,7 +97,7 @@ export function matchesPermission(
 
 ### The User Model
 
-Your API should return permissions directly on the user object. Whether you compute them server-side from role assignments, pull them from a policy engine like [Permify](https://permify.co/) or OpenFGA, or hardcode them during development, the frontend always receives a flat array. If you document that integration as [product-led content](/writing/post-product-led-content), lead with the permission model before the vendor SDK.
+Your API should return permissions directly on the user object. Whether you compute them server-side from role assignments, pull them from a policy engine like [Permify](https://permify.co/) or OpenFGA, or hardcode them during development, the frontend always receives a flat array. If you document that integration as [product-led content](/blog/post-product-led-content), lead with the permission model before the vendor SDK.
 
 ```json
 {
@@ -735,7 +735,7 @@ As the number of roles and resources grows, maintaining permission mappings in a
 
 ## Integrating RBAC with Policy Engines (Permify, OpenFGA, Cerbos)
 
-**[Permify](https://permify.co/)** provides a Google Zanzibar-inspired authorization service. You define relationships between resources and subjects, then query the engine to check access. Your frontend still receives a flat permission array, but the computation happens in Permify's engine rather than your API code. For editorial patterns that introduce tools like this without losing developer trust, see [How to Write Product-Led Content That Engineers Actually Respect](/writing/post-product-led-content).
+**[Permify](https://permify.co/)** provides a Google Zanzibar-inspired authorization service. You define relationships between resources and subjects, then query the engine to check access. Your frontend still receives a flat permission array, but the computation happens in Permify's engine rather than your API code. For editorial patterns that introduce tools like this without losing developer trust, see [How to Write Product-Led Content That Engineers Actually Respect](/blog/post-product-led-content).
 
 **OpenFGA** (open-source, originally from Auth0) follows a similar relationship-based model. You define an authorization model, write relationship tuples, and query with check requests.
 

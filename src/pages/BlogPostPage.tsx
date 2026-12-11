@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import type { BlogPost } from '../types';
 import { postPath } from '../siteConfig';
+import { NAV_LINKS } from '../lib/nav';
 import { renderArticle } from '../lib/article';
 import { categoryFor, formatPostDate, readMinutes } from '../lib/postMeta';
 
@@ -94,9 +95,9 @@ export default function BlogPostPage({ post, posts = [] }: BlogPostPageProps) {
             FE<span className="text-[var(--accent-ink)]">.</span>
           </a>
           <nav aria-label="Primary" className="flex flex-wrap gap-[22px] mono text-xs !tracking-[0.08em]">
-            <a href="/" className={navLink}>Home</a>
-            <a href="/blog" className={navLink}>Blog</a>
-            <a href="/#contact" className={navLink}>Contact</a>
+            {NAV_LINKS.map((l) => (
+              <a key={l.href} href={l.href} className={navLink} aria-current={l.href === '/blog' ? 'page' : undefined}>{l.label}</a>
+            ))}
           </nav>
           <div role="group" aria-label="Reading settings" className="flex flex-wrap items-center gap-2">
             <button type="button" className={`${ctl} font-read text-[15px]`} aria-label="Decrease text size" disabled={size === 0}
@@ -191,7 +192,7 @@ export default function BlogPostPage({ post, posts = [] }: BlogPostPageProps) {
               <p className="m-0 mb-1 mono text-xs text-[var(--muted)]">Written by</p>
               <p className="m-0 mb-2 font-display font-bold text-[22px] tracking-[-0.02em]">Fimber Elemuwa</p>
               <p className="m-0 leading-[1.55] text-[var(--muted)]">
-                Technical content specialist and strategist in Port Harcourt. Five years planning and writing content for developer tools on web data, technical SEO and AI.
+                I plan and write content for developer tool companies on web data, technical SEO and AI.
               </p>
             </div>
             <a href="/#contact" className="inline-flex items-center min-h-12 px-[22px] rounded-full bg-lime !text-ink font-semibold no-underline">

@@ -23,9 +23,9 @@ const publishedPosts = publishedNewestFirst(
     .map((name) => parseArticle(name.replace(/\.md$/, ''), readFileSync(join(articlesDir, name), 'utf8')))
 );
 
-const postPaths = publishedPosts.map((post) => `/writing/${post.id}`);
+const postPaths = publishedPosts.map((post) => `/blog/${post.id}`);
 
-const allPaths = ['/', '/blog', ...postPaths];
+const allPaths = ['/', '/writing', '/blog', ...postPaths];
 
 function toLastmod(iso: string): string {
   return iso.slice(0, 10);
@@ -42,8 +42,8 @@ const blogLastmod = publishedPosts.reduce(
 const urls = allPaths
   .map((path) => {
     const loc = `${SITE_URL}${path === '/' ? '/' : path}`;
-    const priority = path === '/' ? '1.0' : path === '/blog' ? '0.8' : '0.7';
-    const post = publishedPosts.find((p) => path === `/writing/${p.id}`);
+    const priority = path === '/' ? '1.0' : path === '/blog' || path === '/writing' ? '0.8' : '0.7';
+    const post = publishedPosts.find((p) => path === `/blog/${p.id}`);
     const lastmod = post
       ? toLastmod(post.updatedAt || post.date)
       : path === '/blog'
@@ -65,7 +65,7 @@ ${urls}
 
 const articleLines = publishedPosts
   .map((post) => {
-    const url = `${SITE_URL}/writing/${post.id}`;
+    const url = `${SITE_URL}/blog/${post.id}`;
     const excerpt = post.excerpt.replace(/\s+/g, ' ').trim();
     return `- [${post.title}](${url}): ${excerpt}`;
   })
@@ -77,7 +77,8 @@ const llmsTxt = `# ${SITE_NAME}
 
 ## Main pages
 
-- [Portfolio home](${SITE_URL}/): Services, selected work, experience, testimonials, and contact.
+- [Portfolio home](${SITE_URL}/): Services, selected work with results, testimonials, about, and contact.
+- [Published writing](${SITE_URL}/writing): Client articles for developer tool companies, grouped by topic.
 - [Technical blog](${SITE_URL}/blog): ${BLOG_DESCRIPTION}
 
 ## Articles

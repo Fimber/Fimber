@@ -6,7 +6,7 @@ tags: [Scraping, Web Data, Security, Playwright, Legal]
 ---
 Web data collection powers competitive intelligence, price monitoring, AI training pipelines, and market research across nearly every SaaS vertical. But the landscape has changed. Cloudflare, Akamai, and Datadome now deploy multi-layered bot detection that goes far beyond checking User-Agent strings. Simple HTTP requests that worked two years ago return 403 responses today.
 
-This guide breaks down how modern anti-bot systems actually detect scrapers, what legal frameworks govern web data collection, and how developers can build data pipelines that are both technically sound and legally defensible. If you publish findings as long-form [developer-focused content](/writing/post-product-led-content), treat compliance and rate limits as part of the story—not footnotes.
+This guide breaks down how modern anti-bot systems actually detect scrapers, what legal frameworks govern web data collection, and how developers can build data pipelines that are both technically sound and legally defensible. If you publish findings as long-form [developer-focused content](/blog/post-product-led-content), treat compliance and rate limits as part of the story—not footnotes.
 
 ## TL;DR
 
@@ -293,6 +293,6 @@ Legal permissibility sets the floor, not the ceiling. Responsible data collectio
 
 Modern anti-bot systems operate across four detection layers: TLS fingerprinting during the handshake, JavaScript challenges after the connection, behavioral analysis during the session, and IP reputation scoring across sessions. Each layer independently classifies traffic, and tripping any one of them can block access.
 
-Before engaging with any of these layers, exhaust alternatives. Official APIs, open datasets, and data licensing agreements carry no detection risk and minimal legal exposure. When direct collection is necessary, use headless browsers with realistic configurations, respect robots.txt and rate limits, and consult legal counsel on your specific collection scope and jurisdiction. Teams documenting scraping stacks for a technical audience should pair this guide with [product-led content principles](/writing/post-product-led-content) so tutorials stay credible under scrutiny.
+Before engaging with any of these layers, exhaust alternatives. Official APIs, open datasets, and data licensing agreements carry no detection risk and minimal legal exposure. When direct collection is necessary, use headless browsers with realistic configurations, respect robots.txt and rate limits, and consult legal counsel on your specific collection scope and jurisdiction. Teams documenting scraping stacks for a technical audience should pair this guide with [product-led content principles](/blog/post-product-led-content) so tutorials stay credible under scrutiny.
 
 The technical capability to collect web data has never been greater. The responsibility to do so thoughtfully has never been more important.

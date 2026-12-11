@@ -8,6 +8,7 @@ import SiteFooter from './components/SiteFooter';
 import HomePage from './pages/HomePage';
 import BlogPage from './pages/BlogPage';
 import BlogPostRoute from './pages/BlogPostRoute';
+import WritingPage from './pages/WritingPage';
 
 interface AppProps {
   /** Set during static pre-render at build time */
@@ -70,9 +71,16 @@ export default function App({ prerenderPath }: AppProps = {}) {
     <div className="min-h-screen bg-ink text-paper relative flex flex-col font-sans overflow-x-clip">
       <div className="fe-progress" aria-hidden />
       <SiteNav pathname={pathname} onNavigate={navigate} />
-      {route.type === 'blog' ? <BlogPage posts={posts} /> : <HomePage />}
+      {route.type === 'blog' ? (
+        <BlogPage posts={posts} />
+      ) : route.type === 'writing' ? (
+        <WritingPage />
+      ) : (
+        <HomePage posts={posts} />
+      )}
       <SiteFooter
-        variant={route.type === 'blog' ? 'blog' : 'home'}
+        variant={route.type === 'home' ? 'home' : 'blog'}
+        pathname={pathname}
         onNavigate={navigate}
       />
     </div>

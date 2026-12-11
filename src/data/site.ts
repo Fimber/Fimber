@@ -20,74 +20,53 @@ export const CLIENT_WORDMARKS = ['Decodo', 'Bright Data', 'Prerender.io', 'LogRo
 export interface ServiceItem {
   title: string;
   description: string;
+  /** Optional link, e.g. to a case study or sample. Empty shows no link. */
+  href?: string;
 }
 
-export type ServiceMode = 'strategy' | 'content';
-
-export const SERVICE_MODES: Record<ServiceMode, ServiceItem[]> = {
-  strategy: [
-    {
-      title: 'Content strategy',
-      description:
-        'A plan tied to your product and funnel: which topics to own, which pages to build first and how each one earns its place.',
-    },
-    {
-      title: 'Technical SEO and AI search',
-      description:
-        'Keyword and intent research, comparison and alternatives pages, and structure that helps you show up in Google and in LLM answers.',
-    },
-    {
-      title: 'Editorial systems',
-      description:
-        'Style guides, briefs, topic clusters and review steps that keep a content program consistent as it scales across writers.',
-    },
-    {
-      title: 'Developer messaging',
-      description:
-        'Positioning that engineers trust: what the product does, who it is for and why it beats the alternative, in their language.',
-    },
-  ],
-  content: [
-    {
-      title: 'Technical articles and tutorials',
-      description:
-        'Deep dives on web scraping, proxies, AI memory and code review, written for engineers who will run the code.',
-    },
-    {
-      title: 'SEO content that converts',
-      description:
-        'Search-led articles and comparison pages that rank for the terms your buyers type, then move them to try the product.',
-    },
-    {
-      title: 'Documentation',
-      description:
-        'Docs sites on tools like Mintlify, structured so a new developer reaches a working result fast.',
-    },
-    {
-      title: 'Code samples and demo apps',
-      description:
-        'Working code that sits beside the article, so readers can clone it, run it and trust what they read.',
-    },
-  ],
-};
+export const SERVICES: ServiceItem[] = [
+  {
+    title: 'Content strategy',
+    description:
+      'A plan tied to your product and funnel. It covers the audience, the first pages to build, what each page is for, and messaging engineers trust.',
+    href: '',
+  },
+  {
+    title: 'Technical content',
+    description:
+      'Tutorials, product-led articles and documentation with tested code, written for engineers who will check it.',
+    href: '',
+  },
+  {
+    title: 'Technical SEO and AI search',
+    description:
+      'Keyword and intent research, comparison and alternatives pages, and page structure built to rank in Google and be cited in AI answers.',
+    href: '',
+  },
+  {
+    title: 'Editorial systems',
+    description:
+      'Style guides, briefs, topic clusters and review steps that keep quality consistent across writers.',
+    href: '',
+  },
+];
 
 export interface WorkItem {
-  category: string;
   client: string;
+  /** Small label in the thumbnail. */
+  category: string;
   /** Shown in the mock browser bar of the thumbnail, e.g. "Decodo blog". */
   where: string;
-  title: string;
-  /**
-   * One concrete result: rankings, traffic, signups or editor feedback.
-   * Leave empty until you have a real one; the card hides the Outcome box.
-   */
-  outcome?: string;
-  /** Small line under the outcome: dates, agency or format. */
-  meta: string;
-  /** Link to the published piece. Empty hides the button. */
+  problem: string;
+  work: string;
+  /** Empty shows a visible TODO on the card. */
+  result: string;
+  /** Link to the published piece. Empty shows a visible TODO on the card. */
   href: string;
-  /** Button label, e.g. "Read the piece". */
+  /** Button label, e.g. "Read the series". */
   cta: string;
+  /** Extra notes still to resolve, shown as visible TODOs on the card. */
+  todos?: string[];
   /** Colour band behind the thumbnail. */
   thumbBg: string;
   /** Optional screenshot of the published piece (public/images/work/...). Replaces the mock article. */
@@ -96,64 +75,81 @@ export interface WorkItem {
 
 export const WORK: WorkItem[] = [
   {
-    category: 'Web scraping',
-    client: 'Decodo',
-    where: 'Decodo blog',
-    title: 'Scraping tutorials for a proxy platform',
-    meta: 'Oct 2025 to Sep 2026',
-    href: '',
-    cta: 'Read the piece',
-    thumbBg: '#D4FF3A',
-  },
-  {
+    client: 'Prerender.io (via saas.group)',
     category: 'Technical SEO',
-    client: 'Prerender.io',
     where: 'Prerender.io blog',
-    title: 'Legacy SPAs and LLM visibility series',
-    outcome: 'Retained for a multi-part content project running into 2027',
-    meta: 'Ongoing, via saas.group',
-    href: '',
+    problem:
+      'Engineers maintaining JavaScript-heavy sites could not see why their pages were missing from Google and AI answers.',
+    work: 'A multi-part series on legacy single-page apps and LLM visibility, plus updates to older articles.',
+    result: 'Retained for a multi-part project running into 2027.',
+    href: '', // TODO: link to the Prerender.io series
     cta: 'Read the series',
     thumbBg: '#2A2A2E',
   },
   {
-    category: 'Comparisons',
-    client: 'Bright Data',
-    where: 'Bright Data blog',
-    title: 'Comparison content and style guide',
-    meta: 'Via Studio1hq',
-    href: '',
-    cta: 'Read the piece',
+    client: 'Decodo',
+    category: 'Web scraping',
+    where: 'Decodo blog',
+    problem: 'A proxy platform needed tutorials showing developers how to collect web data with its product.',
+    work: 'Hands-on scraping tutorials with tested, runnable code.',
+    result: 'A year-long engagement, Oct 2025 to Sep 2026.',
+    href: '', // TODO: link to the Decodo tutorials
+    cta: 'Read the tutorials',
+    todos: ['Add a metric to the result if Decodo approves one.'],
+    thumbBg: '#D4FF3A',
+  },
+  {
+    client: 'Mem0',
+    category: 'AI memory',
+    where: 'Mem0 blog',
+    problem: 'An AI memory layer needed content that explains long-term memory to developers building agents.',
+    work: 'Bylined technical articles on agent memory, Feb to Sep 2026.',
+    result: '', // TODO: result for Mem0
+    href: '', // TODO: link to the Mem0 articles
+    cta: 'Read the articles',
     thumbBg: '#B69CFF',
   },
   {
-    category: 'Code review',
-    client: 'CodeRabbit',
-    where: 'CodeRabbit blog',
-    title: 'Making pull requests explainable',
-    meta: 'Long-form article',
-    href: '',
-    cta: 'Read the piece',
-    thumbBg: '#FF5B2E',
-  },
-  {
-    category: 'Documentation',
-    client: 'ImageMagick · Hackmamba',
-    where: 'imagemagick docs',
-    title: 'Mintlify docs for ImageMagick',
-    outcome: 'Capstone project that completed the Hackmamba Technical Writing Programme',
-    meta: 'Docs site build',
-    href: 'https://hackmamba-3f164318.mintlify.app/',
-    cta: 'View the docs',
+    client: 'Bright Data (via Studio1hq)',
+    category: 'Comparisons',
+    where: 'Bright Data blog',
+    problem: 'Comparison content for technical buyers needed to be accurate and consistent across writers.',
+    work: 'Comparison articles and the style guide the writing team follows.',
+    result: '', // TODO: result for Bright Data
+    href: '', // TODO: link to the Bright Data comparisons
+    cta: 'Read the comparisons',
     thumbBg: '#7CF5FF',
   },
   {
+    client: 'CodeRabbit',
+    category: 'Code review',
+    where: 'CodeRabbit blog',
+    problem: 'An AI code review tool needed a clear case for pull requests that explain themselves.',
+    work: 'A long-form article on making pull requests explainable.',
+    result: 'Published on the CodeRabbit blog.',
+    href: '', // TODO: link to the CodeRabbit article
+    cta: 'Read the article',
+    thumbBg: '#FF5B2E',
+  },
+  {
+    client: 'ImageMagick docs (Hackmamba Technical Writing Programme)',
+    category: 'Documentation',
+    where: 'imagemagick docs',
+    problem: 'A widely used open-source image tool needed documentation that new users can follow.',
+    work: 'A full Mintlify documentation site, built as the programme capstone.',
+    result: 'Live docs site.',
+    // From the previous version of this card. TODO: confirm this is still the right URL.
+    href: 'https://hackmamba-3f164318.mintlify.app/',
+    cta: 'View the docs',
+    thumbBg: '#D4FF3A',
+  },
+  {
+    client: 'Iso Safe',
     category: 'AI product',
-    client: 'Iso Safe · CTO',
     where: 'isosafe.com.ng',
-    title: 'AI video intelligence for CCTV',
-    outcome: 'Built from scratch as CTO; serves businesses, government agencies and homes',
-    meta: 'Product build',
+    problem: 'CCTV footage gets recorded but rarely reviewed in time to act on it.',
+    work: 'Built the AI video intelligence product from scratch as CTO.',
+    result: 'In use by businesses, government agencies and homes.',
     href: 'https://isosafe.com.ng',
     cta: 'Visit Iso Safe',
     thumbBg: '#2A2A2E',

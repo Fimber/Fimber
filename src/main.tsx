@@ -11,6 +11,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { initClickTracking } from './lib/analytics';
 
 const root = document.getElementById('root')!;
 const app = (
@@ -18,6 +19,8 @@ const app = (
     <App />
   </StrictMode>
 );
+
+initClickTracking();
 
 // Hydrate prerendered HTML so CSS intro animations are not restarted when JS loads
 if (root.hasChildNodes()) hydrateRoot(root, app);

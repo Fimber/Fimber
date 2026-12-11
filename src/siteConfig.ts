@@ -11,6 +11,25 @@ export const SITE_DESCRIPTION =
 export const BLOG_PAGE_DESCRIPTION =
   'Writing on web data, technical SEO, AI search and the craft of explaining software.';
 
+export const WRITING_PAGE_DESCRIPTION =
+  'Published articles by Fimber Elemuwa for developer tool companies, grouped by topic: web data and scraping, AI memory and agents, technical SEO and rendering, authorization, and frontend and mobile.';
+
+/**
+ * Google Search Console HTML-tag verification. Paste only the content value, e.g. 'abc123...'.
+ * The meta tag is added to the home page when this is set.
+ * TODO: add your Search Console verification token.
+ */
+export const GSC_VERIFICATION = '';
+
+/**
+ * Contact form delivery through Web3Forms (https://web3forms.com): create a free access key for your inbox
+ * and paste it here. The key is designed to sit in front-end code. While it is empty the form
+ * opens the visitor's email app instead, and the page shows a TODO.
+ * TODO: add your Web3Forms access key.
+ */
+export const CONTACT_FORM_ACCESS_KEY = '';
+export const CONTACT_FORM_ENDPOINT = 'https://api.web3forms.com/submit';
+
 export const SOCIAL_LINKS = {
   linkedin: 'https://www.linkedin.com/in/fimber-elemuwa',
   twitter: 'https://x.com/Fimbosky21',
@@ -20,7 +39,7 @@ export const SOCIAL_LINKS = {
 } as const;
 
 export function postPath(postId: string): string {
-  return `/writing/${postId}`;
+  return `/blog/${postId}`;
 }
 
 export function absoluteUrl(path: string): string {

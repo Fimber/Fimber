@@ -44,7 +44,7 @@ Your article starts here, written in Markdown.
 
 ## 4. Check it, then publish
 
-1. Run `npm run dev` and open `http://localhost:3000/writing/your-file-name`.
+1. Run `npm run dev` and open `http://localhost:3000/blog/your-file-name`.
 2. Run `npm run deploy`. It builds the site (the article page, the blog listing, the sitemap and `llms.txt`) and pushes it to the `hostinger-deploy` branch, which Hostinger publishes to fimberelemuwa.com.
 3. Commit the new Markdown file so the source stays in step with the live site.
 

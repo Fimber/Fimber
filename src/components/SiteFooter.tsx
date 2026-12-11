@@ -1,10 +1,11 @@
 interface SiteFooterProps {
   variant?: 'home' | 'blog';
+  pathname?: string;
   onNavigate: (path: string) => void;
 }
 
 /** Giant name marquee + meta row. */
-export default function SiteFooter({ variant = 'home', onNavigate }: SiteFooterProps) {
+export default function SiteFooter({ variant = 'home', pathname = '/', onNavigate }: SiteFooterProps) {
   return (
     <footer className="border-t border-paper/10 pt-6">
       <div aria-hidden className="overflow-hidden">
@@ -21,7 +22,7 @@ export default function SiteFooter({ variant = 'home', onNavigate }: SiteFooterP
       </div>
       <div className="max-w-[1360px] mx-auto px-5 md:px-10 pt-6 pb-9 flex flex-wrap justify-between items-center gap-3 mono text-xs !tracking-[0.08em] text-muted">
         <span>© 2026 Fimber Elemuwa</span>
-        <span>{variant === 'blog' ? 'fimberelemuwa.com/blog' : 'fimberelemuwa.com'}</span>
+        <span>{`fimberelemuwa.com${pathname === '/' ? '' : pathname.replace(/\/$/, '')}`}</span>
         <span className="flex items-center gap-5">
           {variant === 'blog' ? (
             <a className="fe-roll" href="/" onClick={(e) => { e.preventDefault(); onNavigate('/'); }}>

@@ -3,7 +3,7 @@ import type { BlogPost } from '../types';
 
 /**
  * Every article is one Markdown file in src/data/articles/. The file name is the URL:
- * src/data/articles/my-new-post.md is served at /writing/my-new-post.
+ * src/data/articles/my-new-post.md is served at /blog/my-new-post.
  */
 const files = import.meta.glob('../data/articles/*.md', { query: '?raw', import: 'default', eager: true }) as Record<
   string,

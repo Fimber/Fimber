@@ -76,7 +76,7 @@ Once the problem is established, the article needs a narrative arc that introduc
 
 ### Stage 1: The Context (Build With Open-Source Defaults)
 
-Show the reader how to solve the problem using standard, well-known tools. If you are writing for a database product, build the example with raw SQL or a popular ORM. If you are writing for an auth platform, start with a hand-rolled JWT implementation—or walk through [fine-grained RBAC in React](/writing/post-rbac-react) before you introduce your SDK.
+Show the reader how to solve the problem using standard, well-known tools. If you are writing for a database product, build the example with raw SQL or a popular ORM. If you are writing for an auth platform, start with a hand-rolled JWT implementation—or walk through [fine-grained RBAC in React](/blog/post-rbac-react) before you introduce your SDK.
 
 This stage accomplishes two things. First, it proves the writer understands the ecosystem the reader works in. Second, it makes the product introduction feel like a natural progression rather than a sales pitch.
 
@@ -305,7 +305,7 @@ Each piece links to the others. Each targets a different search intent. Together
 
 ### Internal Linking Strategy
 
-Link from conceptual content to tutorials, from tutorials to product documentation, and from documentation to API references. Avoid linking from the introduction paragraph of any article (crawlers should focus on the page's primary topic first). Place internal links where they provide genuine navigational value: at the point in the text where a reader might want to go deeper on a subtopic. On this site, that means cross-linking related guides—for example, [RBAC in React](/writing/post-rbac-react) for authorization examples and [modern anti-bot systems](/writing/post-anti-bot-scraping) when the topic touches scraping infrastructure.
+Link from conceptual content to tutorials, from tutorials to product documentation, and from documentation to API references. Avoid linking from the introduction paragraph of any article (crawlers should focus on the page's primary topic first). Place internal links where they provide genuine navigational value: at the point in the text where a reader might want to go deeper on a subtopic. On this site, that means cross-linking related guides—for example, [RBAC in React](/blog/post-rbac-react) for authorization examples and [modern anti-bot systems](/blog/post-anti-bot-scraping) when the topic touches scraping infrastructure.
 
 ## AI Engine Optimization (AEO) for Developer Content
 

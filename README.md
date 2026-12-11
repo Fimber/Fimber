@@ -22,7 +22,7 @@ Add one Markdown file to `src/data/articles/`. See [PUBLISHING.md](PUBLISHING.md
 npm run build
 ```
 
-Generates `dist/` with prerendered routes (`/`, `/blog`, `/writing/:id`), `sitemap.xml`, `robots.txt`, `llms.txt` and the Apache `.htaccess`.
+Generates `dist/` with prerendered routes (`/`, `/blog`, `/blog/:id`, `/writing`), `sitemap.xml`, `robots.txt`, `llms.txt` and the Apache `.htaccess`.
 
 ## Deploy
 

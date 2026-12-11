@@ -22,7 +22,7 @@ export async function prerender(data: { url: string }) {
 
   return {
     html,
-    links: new Set(['/blog', ...discovered, ...postRoutes]),
+    links: new Set(['/blog', '/writing', ...discovered, ...postRoutes]),
     head: {
       lang: 'en',
       title: pageMeta.title,

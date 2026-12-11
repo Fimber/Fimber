@@ -1,15 +1,22 @@
+import type { ReactNode } from 'react';
 import type { WorkItem } from '../data/site';
+import Todo from './Todo';
 
 interface WorkCardProps {
   w: WorkItem;
-  index: number;
 }
 
-/** In `npm run dev` only, a missing outcome shows a dashed placeholder. Production builds drop it. */
-const SHOW_TODO = import.meta.env.DEV;
+function Line({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1">
+      <dt className="m-0 mono text-xs text-muted">{label}</dt>
+      <dd className="m-0 text-[17px] leading-[1.45] text-paper">{children}</dd>
+    </div>
+  );
+}
 
-/** Mini case study: a mock of the published piece, the outcome, and a link to it. */
-export default function WorkCard({ w, index }: WorkCardProps) {
+/** Mini case study: a mock of the published piece, then Problem, Work, Result and a link. */
+export default function WorkCard({ w }: WorkCardProps) {
   const external = /^https?:/.test(w.href);
   return (
     <article className="fe-card flex flex-col h-full box-border border border-paper/15 rounded-3xl bg-card overflow-hidden">
@@ -27,7 +34,7 @@ export default function WorkCard({ w, index }: WorkCardProps) {
             </div>
             <div className="flex flex-col gap-2.5 px-[22px] pt-5 pb-6">
               <span className="mono text-[11px] text-[#1C1B19]/60">{w.category}</span>
-              <span className="font-read font-semibold text-2xl leading-[1.15]">{w.title}</span>
+              <span className="block h-[10px] w-[70%] rounded bg-[#1C1B19]/25" />
               <span className="block h-[7px] w-[92%] rounded bg-[#1C1B19]/12" />
               <span className="block h-[7px] w-[78%] rounded bg-[#1C1B19]/12" />
               <span className="block h-[7px] w-[60%] rounded bg-[#1C1B19]/12" />
@@ -37,21 +44,18 @@ export default function WorkCard({ w, index }: WorkCardProps) {
       </div>
 
       <div className="flex flex-col gap-[18px] flex-1 px-7 pt-[26px] pb-7">
-        <p className="m-0 mono text-[13px] !tracking-[0.08em] text-lime">{w.client}</p>
-        <h3 className="m-0 font-display font-bold text-[26px] leading-[1.12] tracking-[-0.03em]">{w.title}</h3>
+        <h3 className="m-0 font-display font-bold text-[26px] leading-[1.12] tracking-[-0.03em]">{w.client}</h3>
 
-        {(w.outcome || SHOW_TODO) && (
-          <div className={`px-4 py-3.5 rounded-[14px] border border-paper/30 bg-paper/[0.04] ${w.outcome ? '' : 'border-dashed'}`}>
-            <p className="m-0 mb-1 mono text-xs text-muted">Outcome</p>
-            <p className={`m-0 text-[17px] leading-[1.45] ${w.outcome ? 'text-paper' : 'text-muted'}`}>
-              {w.outcome || (SHOW_TODO ? `[Dev only: add a result to WORK[${index}].outcome in src/data/site.ts]` : '')}
-            </p>
-          </div>
-        )}
+        <dl className="m-0 grid gap-4">
+          <Line label="Problem">{w.problem}</Line>
+          <Line label="Work">{w.work}</Line>
+          <Line label="Result">{w.result || <Todo>add the result</Todo>}</Line>
+        </dl>
 
-        <div className="flex flex-wrap justify-between items-center gap-3 mt-auto">
-          <span className="font-mono text-[13px] text-muted">{w.meta}</span>
-          {w.href && (
+        {w.todos?.map((t) => <div key={t}><Todo>{t}</Todo></div>)}
+
+        <div className="flex flex-wrap justify-end items-center gap-3 mt-auto">
+          {w.href ? (
             <a
               href={w.href}
               {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -64,6 +68,8 @@ export default function WorkCard({ w, index }: WorkCardProps) {
                 </svg>
               </span>
             </a>
+          ) : (
+            <Todo>add the link</Todo>
           )}
         </div>
       </div>
