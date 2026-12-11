@@ -61,10 +61,12 @@ export interface WorkItem {
   work: string;
   /** Empty shows a visible TODO on the card. */
   result: string;
-  /** Link to the published piece. Empty shows a visible TODO on the card. */
+  /** Link to the published piece. Empty shows a visible TODO on the card, unless ghostwritten is set. */
   href: string;
   /** Button label, e.g. "Read the series". */
   cta: string;
+  /** Published without a byline. Shows a Ghostwritten label in place of the link. */
+  ghostwritten?: boolean;
   /** Extra notes still to resolve, shown as visible TODOs on the card. */
   todos?: string[];
   /** Colour band behind the thumbnail. */
@@ -82,7 +84,8 @@ export const WORK: WorkItem[] = [
       'Engineers maintaining JavaScript-heavy sites could not see why their pages were missing from Google and AI answers.',
     work: 'A multi-part series on legacy single-page apps and LLM visibility, plus updates to older articles.',
     result: 'Retained for a multi-part project running into 2027.',
-    href: '', // TODO: link to the Prerender.io series
+    href: '',
+    ghostwritten: true,
     cta: 'Read the series',
     thumbBg: '#2A2A2E',
   },
@@ -93,7 +96,8 @@ export const WORK: WorkItem[] = [
     problem: 'A proxy platform needed tutorials showing developers how to collect web data with its product.',
     work: 'Hands-on scraping tutorials with tested, runnable code.',
     result: 'A year-long engagement, Oct 2025 to Sep 2026.',
-    href: '', // TODO: link to the Decodo tutorials
+    href: '',
+    ghostwritten: true,
     cta: 'Read the tutorials',
     todos: ['Add a metric to the result if Decodo approves one.'],
     thumbBg: '#D4FF3A',
@@ -105,7 +109,7 @@ export const WORK: WorkItem[] = [
     problem: 'An AI memory layer needed content that explains long-term memory to developers building agents.',
     work: 'Bylined technical articles on agent memory, Feb to Sep 2026.',
     result: '', // TODO: result for Mem0
-    href: '', // TODO: link to the Mem0 articles
+    href: 'https://mem0.ai/author/fimber-elemuwa',
     cta: 'Read the articles',
     thumbBg: '#B69CFF',
   },
@@ -116,7 +120,8 @@ export const WORK: WorkItem[] = [
     problem: 'Comparison content for technical buyers needed to be accurate and consistent across writers.',
     work: 'Comparison articles and the style guide the writing team follows.',
     result: '', // TODO: result for Bright Data
-    href: '', // TODO: link to the Bright Data comparisons
+    href: '',
+    ghostwritten: true,
     cta: 'Read the comparisons',
     thumbBg: '#7CF5FF',
   },
@@ -127,7 +132,8 @@ export const WORK: WorkItem[] = [
     problem: 'An AI code review tool needed a clear case for pull requests that explain themselves.',
     work: 'A long-form article on making pull requests explainable.',
     result: 'Published on the CodeRabbit blog.',
-    href: '', // TODO: link to the CodeRabbit article
+    href: '',
+    ghostwritten: true,
     cta: 'Read the article',
     thumbBg: '#FF5B2E',
   },
@@ -138,7 +144,6 @@ export const WORK: WorkItem[] = [
     problem: 'A widely used open-source image tool needed documentation that new users can follow.',
     work: 'A full Mintlify documentation site, built as the programme capstone.',
     result: 'Live docs site.',
-    // From the previous version of this card. TODO: confirm this is still the right URL.
     href: 'https://hackmamba-3f164318.mintlify.app/',
     cta: 'View the docs',
     thumbBg: '#D4FF3A',

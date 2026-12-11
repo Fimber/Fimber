@@ -68,6 +68,10 @@ export default function WorkCard({ w }: WorkCardProps) {
                 </svg>
               </span>
             </a>
+          ) : w.ghostwritten ? (
+            <span className="inline-flex items-center min-h-11 px-4 rounded-full border border-paper/25 mono text-xs !tracking-[0.08em] text-muted">
+              Ghostwritten
+            </span>
           ) : (
             <Todo>add the link</Todo>
           )}
