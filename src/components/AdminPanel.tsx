@@ -155,7 +155,7 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
             {/* Header */}
             <header className="px-6 py-5 border-b border-white/5 flex items-center justify-between flex-shrink-0">
               <div className="flex items-center gap-3">
-                <FileText className="w-5 h-5 text-[#D4AF37]" />
+                <FileText className="w-5 h-5 text-[#d7ff3a]" />
                 <h3 className="font-syne text-xl font-bold text-white">
                   {editorPost ? (editorPost.id ? 'Edit Article' : 'Draft New Article') : 'CMS Dashboard'}
                 </h3>
@@ -164,7 +164,7 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                 {!editorPost && (
                   <button
                     onClick={handleOpenNewEditor}
-                    className="flex items-center gap-2 bg-[#D4AF37] hover:bg-[#bfa030] text-[#080808] font-semibold text-xs py-2 px-4 rounded-full transition-all duration-200 cursor-none"
+                    className="flex items-center gap-2 bg-[#d7ff3a] hover:bg-[#c2ea25] text-[#0b0b0b] font-semibold text-xs py-2 px-4 rounded-full transition-all duration-200"
                   >
                     <PlusCircle className="w-4 h-4" />
                     <span>Create Post</span>
@@ -199,7 +199,7 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                         placeholder="Search post titles or tech tags..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-[#0b0c10] border border-white/5 rounded-full pl-11 pr-5 py-3 text-sm text-white focus:outline-none focus:border-[#D4AF37]/50 placeholder:text-slate-600 transition-colors duration-200"
+                        className="w-full bg-[#0b0c10] border border-white/5 rounded-full pl-11 pr-5 py-3 text-sm text-white focus:outline-none focus:border-[#d7ff3a]/50 placeholder:text-slate-600 transition-colors duration-200"
                       />
                     </div>
 
@@ -226,7 +226,7 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                                   {p.status}
                                 </span>
                                 {p.tags && p.tags.length > 0 && (
-                                  <span className="truncate text-[#D4AF37]/70">
+                                  <span className="truncate text-[#d7ff3a]/70">
                                     {p.tags.slice(0, 2).join(' · ')}
                                   </span>
                                 )}
@@ -239,7 +239,7 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                                   e.stopPropagation();
                                   handleOpenEditEditor(p);
                                 }}
-                                className="p-2 text-slate-400 hover:text-[#D4AF37] hover:bg-white/5 rounded-full transition-all duration-200 cursor-none"
+                                className="p-2 text-slate-400 hover:text-[#d7ff3a] hover:bg-white/5 rounded-full transition-all duration-200"
                                 title="Edit Post"
                               >
                                 <Edit3 className="w-4 h-4" />
@@ -283,7 +283,7 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                     <div className="space-y-4">
                       {/* Title block */}
                       <div className="space-y-1.5 animate-fadeIn">
-                        <label className="text-[10px] font-mono tracking-widest text-[#D4AF37] uppercase">
+                        <label className="text-[10px] font-mono tracking-widest text-[#d7ff3a] uppercase">
                           Post Title
                         </label>
                         <input
@@ -291,13 +291,13 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                           value={title}
                           onChange={(e) => setTitle(e.target.value)}
                           placeholder="Fostering RBAC patterns inside React systems..."
-                          className="w-full bg-[#0b0c10] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#D4AF37] transition-colors duration-200"
+                          className="w-full bg-[#0b0c10] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#d7ff3a] transition-colors duration-200"
                         />
                       </div>
 
                       {/* Excerpt block */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-mono tracking-widest text-[#D4AF37] uppercase">
+                        <label className="text-[10px] font-mono tracking-widest text-[#d7ff3a] uppercase">
                           Short Description / Excerpt
                         </label>
                         <input
@@ -305,14 +305,14 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                           value={excerpt}
                           onChange={(e) => setExcerpt(e.target.value)}
                           placeholder="Simple overview displayed on the portfolio interface..."
-                          className="w-full bg-[#0b0c10] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#D4AF37] transition-colors duration-200"
+                          className="w-full bg-[#0b0c10] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#d7ff3a] transition-colors duration-200"
                         />
                       </div>
 
                       {/* Tags & Imagery URL Row */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                          <label className="text-[10px] font-mono tracking-widest text-[#D4AF37] uppercase flex items-center gap-1.5">
+                          <label className="text-[10px] font-mono tracking-widest text-[#d7ff3a] uppercase flex items-center gap-1.5">
                             <span>Tags (Comma Separated)</span>
                           </label>
                           <input
@@ -320,11 +320,11 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                             value={tags}
                             onChange={(e) => setTags(e.target.value)}
                             placeholder="Auth, Security, Node"
-                            className="w-full bg-[#0b0c10] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#D4AF37] transition-colors duration-200"
+                            className="w-full bg-[#0b0c10] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#d7ff3a] transition-colors duration-200"
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <label className="text-[10px] font-mono tracking-widest text-[#D4AF37] uppercase flex items-center gap-1.5 animate-fadeIn">
+                          <label className="text-[10px] font-mono tracking-widest text-[#d7ff3a] uppercase flex items-center gap-1.5 animate-fadeIn">
                             <Image className="w-3.5 h-3.5" />
                             <span>Featured Image URL (Optional)</span>
                           </label>
@@ -333,7 +333,7 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                             value={image}
                             onChange={(e) => setImage(e.target.value)}
                             placeholder="https://images.unsplash.com/..."
-                            className="w-full bg-[#0b0c10] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#D4AF37] transition-colors duration-200"
+                            className="w-full bg-[#0b0c10] border border-white/5 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#d7ff3a] transition-colors duration-200"
                           />
                         </div>
                       </div>
@@ -344,9 +344,9 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                           <button
                             type="button"
                             onClick={() => setEditorTab('write')}
-                            className={`px-4 py-2 font-mono text-xs tracking-wider border-b-2 transition-all duration-150 cursor-none ${
+                            className={`px-4 py-2 font-mono text-xs tracking-wider border-b-2 transition-all duration-150 ${
                               editorTab === 'write'
-                                ? 'border-[#D4AF37] text-[#D4AF37]'
+                                ? 'border-[#d7ff3a] text-[#d7ff3a]'
                                 : 'border-transparent text-slate-500 hover:text-slate-300'
                             }`}
                           >
@@ -355,9 +355,9 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                           <button
                             type="button"
                             onClick={() => setEditorTab('preview')}
-                            className={`px-4 py-2 font-mono text-xs tracking-wider border-b-2 transition-all duration-150 flex items-center gap-1.5 cursor-none ${
+                            className={`px-4 py-2 font-mono text-xs tracking-wider border-b-2 transition-all duration-150 flex items-center gap-1.5 ${
                               editorTab === 'preview'
-                                ? 'border-[#D4AF37] text-[#D4AF37]'
+                                ? 'border-[#d7ff3a] text-[#d7ff3a]'
                                 : 'border-transparent text-slate-500 hover:text-slate-300'
                             }`}
                           >
@@ -371,7 +371,7 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                             value={content}
                             onChange={(e) => setContent(e.target.value)}
                             placeholder="# Write clean Markdown matches here...&#10;&#10;## Subsections&#10;Incorporate **bolding** or *italicization* smoothly, and add fenced code scripts like:&#10;&#10;```javascript&#10;const val = 'excellent';&#10;```"
-                            className="w-full h-80 bg-[#0b0c10] border border-white/5 rounded-xl p-4 text-xs font-mono text-slate-300 focus:outline-none focus:border-[#D4AF37] leading-relaxed resize-y"
+                            className="w-full h-80 bg-[#0b0c10] border border-white/5 rounded-xl p-4 text-xs font-mono text-slate-300 focus:outline-none focus:border-[#d7ff3a] leading-relaxed resize-y"
                           />
                         ) : (
                           <div
@@ -396,14 +396,14 @@ export default function AdminPanel({ isOpen, onClose, onRefreshBlog }: AdminPane
                         <button
                           type="button"
                           onClick={() => handleSavePost('draft')}
-                          className="bg-transparent border border-white/10 hover:border-slate-500 text-slate-300 py-3 px-5 rounded-full text-xs font-mono tracking-wider transition-colors duration-200 cursor-none"
+                          className="bg-transparent border border-white/10 hover:border-slate-500 text-slate-300 py-3 px-5 rounded-full text-xs font-mono tracking-wider transition-colors duration-200"
                         >
                           Save Draft
                         </button>
                         <button
                           type="button"
                           onClick={() => handleSavePost('published')}
-                          className="bg-[#D4AF37] hover:bg-[#bfa030] text-[#080808] py-3 px-6 rounded-full text-xs font-semibold tracking-wider transition-colors duration-200 shadow-md shadow-[#D4AF37]/10 cursor-none"
+                          className="bg-[#d7ff3a] hover:bg-[#c2ea25] text-[#0b0b0b] py-3 px-6 rounded-full text-xs font-semibold tracking-wider transition-colors duration-200 shadow-md shadow-[#d7ff3a]/10"
                         >
                           Publish Live
                         </button>

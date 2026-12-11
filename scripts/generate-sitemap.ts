@@ -9,7 +9,7 @@ const publicDir = join(rootDir, 'public');
 
 const SITE_URL = (process.env.VITE_SITE_URL ?? 'https://fimberelemuwa.com').replace(/\/$/, '');
 const SITE_NAME = 'Fimber Elemuwa';
-const SITE_TAGLINE = 'B2B SaaS Technical Content Writer';
+const SITE_TAGLINE = 'B2B SaaS Technical Content Specialist';
 const SITE_DESCRIPTION =
   'Fimber Elemuwa writes technical tutorials, API documentation, and product-led content for B2B SaaS companies. Clients include LogRocket, Permify, Decodo, and Refine.';
 const BLOG_DESCRIPTION =

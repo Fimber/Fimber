@@ -63,11 +63,11 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess }: AdminLog
             </button>
 
             <div className="flex flex-col items-center text-center">
-              <div className="w-12 h-12 bg-[#D4AF37]/10 rounded-full flex items-center justify-center mb-5 text-[#D4AF37] border border-[#D4AF37]/20">
+              <div className="w-12 h-12 bg-[#d7ff3a]/10 rounded-full flex items-center justify-center mb-5 text-[#d7ff3a] border border-[#d7ff3a]/20">
                 <Lock className="w-5 h-5" />
               </div>
 
-              <h3 className="font-syne text-2xl font-extrabold text-[#E0D8D0] tracking-tight mb-2">
+              <h3 className="font-syne text-2xl font-extrabold text-[#f2efe8] tracking-tight mb-2">
                 Admin Console
               </h3>
               <p className="text-light text-slate-400 text-sm mb-6 leading-relaxed">
@@ -77,7 +77,7 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess }: AdminLog
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <label className="block text-xs font-mono text-[#D4AF37] tracking-widest uppercase">
+                <label className="block text-xs font-mono text-[#d7ff3a] tracking-widest uppercase">
                   Security Passphrase
                 </label>
                 <input
@@ -88,7 +88,7 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess }: AdminLog
                     if (errorMsg) setErrorMsg('');
                   }}
                   placeholder="••••••••••••••"
-                  className="w-full bg-[#13151c] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] placeholder:text-slate-600 transition-all duration-200"
+                  className="w-full bg-[#13151c] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#d7ff3a] focus:ring-1 focus:ring-[#d7ff3a] placeholder:text-slate-600 transition-all duration-200"
                   autoFocus
                 />
               </div>
@@ -106,7 +106,7 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess }: AdminLog
 
               <button
                 type="submit"
-                className="w-full bg-[#D4AF37] hover:bg-[#bfa030] active:scale-[0.98] text-[#080808] font-semibold text-sm py-3.5 rounded-full shadow-lg shadow-[#D4AF37]/10 transition-all duration-300 transform cursor-none"
+                className="w-full bg-[#d7ff3a] hover:bg-[#c2ea25] active:scale-[0.98] text-[#0b0b0b] font-semibold text-sm py-3.5 rounded-full shadow-lg shadow-[#d7ff3a]/10 transition-all duration-300 transform"
               >
                 Access Control Console
               </button>

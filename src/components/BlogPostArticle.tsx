@@ -19,7 +19,7 @@ export default function BlogPostArticle({ post, showMeta = true }: BlogPostArtic
             {post.tags?.map((tag, idx) => (
               <span
                 key={`${tag}-${idx}`}
-                className="flex items-center gap-1.5 bg-[#D4AF37]/5 border border-[#D4AF37]/15 rounded-full px-3.5 py-1 text-xs font-mono font-medium tracking-wider text-[#D4AF37] uppercase"
+                className="flex items-center gap-1.5 bg-[#d7ff3a]/5 border border-[#d7ff3a]/15 rounded-full px-3.5 py-1 text-xs font-mono font-medium tracking-wider text-[#d7ff3a] uppercase"
               >
                 <Tag className="w-3 h-3" aria-hidden />
                 <span>{tag}</span>

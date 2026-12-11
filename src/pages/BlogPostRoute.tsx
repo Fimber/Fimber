@@ -16,7 +16,7 @@ export default function BlogPostRoute({ id, posts }: BlogPostRouteProps) {
   if (post) return <BlogPostPage post={post} />;
 
   return (
-    <div className="min-h-screen bg-[#080808] text-[#E0D8D0] flex items-center justify-center p-8">
+    <div className="min-h-screen bg-[#0b0b0b] text-[#f2efe8] flex items-center justify-center p-8">
       <p>Article not found.</p>
     </div>
   );

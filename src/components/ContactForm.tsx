@@ -110,7 +110,7 @@ export default function ContactForm() {
 
       <button
         type="submit"
-        className="w-full sm:w-auto group bg-[#D4AF37] hover:bg-[#bfa030] active:scale-[0.98] text-[#080808] font-bold text-base py-4 px-8 rounded-full flex items-center justify-center gap-2.5 transition-all duration-300 shadow-xl shadow-[#D4AF37]/10 cursor-none mt-2"
+        className="w-full sm:w-auto group bg-[#D4AF37] hover:bg-[#bfa030] active:scale-[0.98] text-[#080808] font-bold text-base py-4 px-8 rounded-full flex items-center justify-center gap-2.5 transition-all duration-300 shadow-xl shadow-[#D4AF37]/10 mt-2"
       >
         <span>Send a Message</span>
         <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />

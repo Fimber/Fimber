@@ -4,12 +4,12 @@ export const SITE_URL =
   'https://fimberelemuwa.com';
 
 export const SITE_NAME = 'Fimber Elemuwa';
-export const SITE_TAGLINE = 'Technical Content Writer';
+export const SITE_TAGLINE = 'Technical Content Specialist';
 export const SITE_DESCRIPTION =
-  'Fimber Elemuwa writes technical tutorials, API documentation, and product-led content for B2B SaaS companies. Clients include LogRocket, Permify, Decodo, and Refine.';
+  'Fimber Elemuwa turns complex developer tools into content that ranks and converts, then builds the frontends that ship it. Work for Decodo, Bright Data, Prerender.io and LogRocket.';
 
 export const BLOG_PAGE_DESCRIPTION =
-  'Technical articles on B2B SaaS, developer tooling, security, scraping, and content strategy.';
+  'Writing on web data, technical SEO, AI search and the craft of explaining software.';
 
 export const SOCIAL_LINKS = {
   linkedin: 'https://www.linkedin.com/in/fimber-elemuwa',

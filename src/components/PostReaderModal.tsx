@@ -37,7 +37,7 @@ export default function PostReaderModal({ post, onClose }: PostReaderModalProps)
               animate={{ x: 0, opacity: 1 }}
               transition={{ delay: 0.1 }}
               onClick={onClose}
-              className="group self-start inline-flex items-center gap-2 text-sm font-mono tracking-widest uppercase text-slate-400 hover:text-[#D4AF37] transition-all duration-300 md:-ml-4 py-2 px-3 rounded-full hover:bg-white/5 cursor-none"
+              className="group self-start inline-flex items-center gap-2 text-sm font-mono tracking-widest uppercase text-slate-400 hover:text-[#D4AF37] transition-all duration-300 md:-ml-4 py-2 px-3 rounded-full hover:bg-white/5"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
               <span>Back to Writing</span>
@@ -122,11 +122,11 @@ export default function PostReaderModal({ post, onClose }: PostReaderModalProps)
             <footer className="mt-16 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
               <div className="text-center md:text-left">
                 <p className="font-syne text-base font-bold text-white mb-0.5">Written by Fimber Elemuwa</p>
-                <p className="text-sm text-slate-500">B2B SaaS Technical Content Writer & Editor</p>
+                <p className="text-sm text-slate-500">B2B SaaS Technical Content Specialist & Editor</p>
               </div>
               <button
                 onClick={onClose}
-                className="bg-white/5 hover:bg-[#D4AF37] hover:text-[#080808] text-slate-300 font-mono text-sm tracking-wider uppercase py-3 px-6 rounded-full transition-all duration-300 cursor-none"
+                className="bg-white/5 hover:bg-[#D4AF37] hover:text-[#080808] text-slate-300 font-mono text-sm tracking-wider uppercase py-3 px-6 rounded-full transition-all duration-300"
               >
                 Close Article
               </button>

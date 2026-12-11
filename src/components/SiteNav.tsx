@@ -1,146 +1,67 @@
 import type { MouseEvent } from 'react';
-import { Menu, X } from 'lucide-react';
 
 interface SiteNavProps {
   pathname: string;
-  navScrolled: boolean;
-  mobileMenuOpen: boolean;
-  setMobileMenuOpen: (open: boolean) => void;
   onNavigate: (path: string) => void;
-  onAnchorClick: (e: MouseEvent<HTMLAnchorElement>) => void;
+  /** Seconds to wait before the header fades in (after the intro loader). */
+  delay?: string;
 }
 
-const HOME_SECTIONS = [
-  { label: 'Services', hash: 'services' },
-  { label: 'Work', hash: 'work' },
-  { label: 'Experience', hash: 'experience' },
+const HOME_LINKS = [
+  { label: '01 Services', href: '/#services' },
+  { label: '02 Work', href: '/#work' },
+  { label: '03 About', href: '/#about' },
+  { label: '04 Contact', href: '/#contact' },
+  { label: '05 Blog', href: '/blog' },
 ];
 
-export default function SiteNav({
-  pathname,
-  navScrolled,
-  mobileMenuOpen,
-  setMobileMenuOpen,
-  onNavigate,
-  onAnchorClick,
-}: SiteNavProps) {
-  const isHome = pathname === '/';
-  const isBlog = pathname === '/blog' || pathname.startsWith('/blog/');
+const PAGE_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'Work', href: '/#work' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Contact', href: '/#contact' },
+];
 
-  const handlePageLink = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
+export default function SiteNav({ pathname, onNavigate, delay = '0s' }: SiteNavProps) {
+  const links = pathname === '/' ? HOME_LINKS : PAGE_LINKS;
+
+  const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
-    onNavigate(path);
-    setMobileMenuOpen(false);
-  };
-
-  const handleHomeSection = (e: MouseEvent<HTMLAnchorElement>, hash: string) => {
-    if (isHome) {
-      onAnchorClick(e);
-    } else {
-      e.preventDefault();
-      onNavigate(`/#${hash}`);
-    }
-    setMobileMenuOpen(false);
+    onNavigate(href);
   };
 
   return (
-    <>
-      <nav
-        className={`fixed top-0 inset-x-0 z-30 transition-all duration-300 px-6 md:px-12 h-20 flex items-center justify-between ${
-          navScrolled
-            ? 'bg-[#080808]/85 border-b border-white/5 backdrop-blur-md'
-            : 'bg-transparent border-b border-transparent'
-        }`}
-      >
-        <a
-          href="/"
-          onClick={(e) => handlePageLink(e, '/')}
-          className="font-syne text-2xl font-extrabold tracking-tighter text-white group"
-        >
-          FE<span className="text-[#D4AF37] group-hover:animate-ping inline-block origin-center">.</span>
-        </a>
-
-        <ul className="hidden md:flex items-center gap-1.5 bg-white/[0.03] border border-white/5 p-1.5 rounded-full">
-          {HOME_SECTIONS.map(({ label, hash }) => (
-            <li key={hash}>
-              <a
-                href={isHome ? `#${hash}` : `/#${hash}`}
-                onClick={(e) => handleHomeSection(e, hash)}
-                className="px-4 py-2 rounded-full text-sm text-slate-400 hover:text-white transition-all duration-200 uppercase tracking-widest font-mono"
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-          <li>
+    <header
+      className="fe-fade relative z-10 max-w-[1360px] mx-auto px-5 md:px-10 py-7 flex flex-wrap gap-5 items-center justify-between"
+      style={{ animationDelay: delay }}
+    >
+      <a href="/" onClick={(e) => go(e, '/')} className="font-display text-[26px] tracking-[-0.03em] no-underline" aria-label="Fimber Elemuwa, home">
+        FE<span className="text-lime">.</span>
+      </a>
+      <nav aria-label="Primary" className="flex flex-wrap gap-x-7 gap-y-2 mono text-[13px] !tracking-[0.08em]">
+        {links.map((l) => {
+          const active = l.href === pathname;
+          return (
             <a
-              href="/blog"
-              onClick={(e) => handlePageLink(e, '/blog')}
-              className={`px-4 py-2 rounded-full text-sm transition-all duration-200 uppercase tracking-widest font-mono ${
-                isBlog ? 'text-[#D4AF37] bg-[#D4AF37]/10' : 'text-slate-400 hover:text-white'
-              }`}
+              key={l.href + l.label}
+              className={`fe-roll ${active ? 'text-lime' : ''}`}
+              href={l.href}
+              aria-current={active ? 'page' : undefined}
+              onClick={(e) => go(e, l.href)}
             >
-              Blog
+              <span data-text={l.label}>{l.label}</span>
             </a>
-          </li>
-        </ul>
-
-        <div className="hidden md:flex items-center gap-4">
-          <a
-            href="mailto:fimberelemuwa@gmail.com"
-            className="bg-[#D4AF37] hover:bg-[#bfa030] text-[#080808] font-semibold text-sm py-2.5 px-6 rounded-full transition-all duration-300 shadow-md shadow-[#D4AF37]/5 uppercase font-mono tracking-wider cursor-none"
-          >
-            Hire Me
-          </a>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-slate-400 hover:text-white rounded-full transition-colors"
-          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={mobileMenuOpen}
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+          );
+        })}
       </nav>
-
-      <div
-        className={`md:hidden fixed top-20 inset-x-0 bg-[#0b0c10]/95 backdrop-blur-md border-b border-white/5 z-20 flex flex-col p-8 space-y-6 transition-all duration-300 ${
-          mobileMenuOpen
-            ? 'opacity-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 -translate-y-2 pointer-events-none'
-        }`}
+      <a
+        href="/#contact"
+        onClick={(e) => go(e, '/#contact')}
+        className="hidden sm:flex items-center gap-2.5 mono text-xs !tracking-[0.08em] px-[18px] py-3 border border-paper/20 rounded-full no-underline hover:border-lime transition-colors"
       >
-        <div className="flex flex-col gap-4">
-          {HOME_SECTIONS.map(({ label, hash }) => (
-            <a
-              key={hash}
-              href={isHome ? `#${hash}` : `/#${hash}`}
-              onClick={(e) => handleHomeSection(e, hash)}
-              className="text-base font-syne font-bold hover:text-[#D4AF37] transition-colors capitalize"
-            >
-              {label}
-            </a>
-          ))}
-          <a
-            href="/blog"
-            onClick={(e) => handlePageLink(e, '/blog')}
-            className={`text-base font-syne font-bold transition-colors capitalize ${
-              isBlog ? 'text-[#D4AF37]' : 'hover:text-[#D4AF37]'
-            }`}
-          >
-            Blog
-          </a>
-        </div>
-
-        <a
-          href="mailto:fimberelemuwa@gmail.com"
-          className="w-full text-center bg-[#D4AF37] text-[#080808] font-semibold text-sm py-3 rounded-full cursor-none"
-        >
-          Hire Me
-        </a>
-      </div>
-    </>
+        <span className="fe-dot w-2 h-2 rounded-full bg-lime" />
+        <span>Open to select projects</span>
+      </a>
+    </header>
   );
 }
