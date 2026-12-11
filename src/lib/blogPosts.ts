@@ -1,86 +1,26 @@
-import { DEFAULT_POST_META } from '../data/postsMeta';
-import { POST_CONTENTS } from '../data/postContents';
-import { BlogPost } from '../types';
+import { parseArticle, publishedNewestFirst } from './frontmatter';
+import type { BlogPost } from '../types';
 
-export const BLOG_STORAGE_KEY = 'fe_blog_posts';
-/** Bump when default posts change — clears stale localStorage copies */
-export const BLOG_STORAGE_VERSION_KEY = 'fe_blog_posts_version';
-export const BLOG_STORAGE_VERSION = 4;
+/**
+ * Every article is one Markdown file in src/data/articles/. The file name is the URL:
+ * src/data/articles/my-new-post.md is served at /writing/my-new-post.
+ */
+const files = import.meta.glob('../data/articles/*.md', { query: '?raw', import: 'default', eager: true }) as Record<
+  string,
+  string
+>;
 
-function withContent(meta: Omit<BlogPost, 'content'>): BlogPost {
-  return { ...meta, content: POST_CONTENTS[meta.id] ?? '' };
-}
+const ALL_POSTS: BlogPost[] = Object.entries(files).map(([path, raw]) =>
+  parseArticle(path.split('/').pop()!.replace(/\.md$/, ''), raw)
+);
 
-/** Full posts — for admin and storage seed only */
-export function getDefaultPosts(): BlogPost[] {
-  return DEFAULT_POST_META.map(withContent);
-}
+const PUBLISHED = publishedNewestFirst(ALL_POSTS);
 
-/** Listing / home — no article bodies */
-export function getCrawlablePosts(): BlogPost[] {
-  return DEFAULT_POST_META.filter((post) => post.status === 'published').map((meta) => ({
-    ...meta,
-    content: '',
-  }));
+/** Published posts, newest first, with full article text. */
+export function getPublishedPosts(): BlogPost[] {
+  return PUBLISHED;
 }
 
 export function getPostById(id: string): BlogPost | undefined {
-  const meta = DEFAULT_POST_META.find((post) => post.id === id);
-  if (meta?.status === 'published') return withContent(meta);
-  return undefined;
-}
-
-/** Drop removed posts and refresh bodies from bundled sources */
-export function syncPostsWithDefaults(saved: BlogPost[] | null | undefined): BlogPost[] {
-  const defaults = getDefaultPosts();
-  if (!saved?.length) return defaults;
-
-  const canonicalIds = new Set(DEFAULT_POST_META.map((m) => m.id));
-  const hasRemovedPosts = saved.some((p) => !canonicalIds.has(p.id));
-
-  if (hasRemovedPosts) return defaults;
-
-  return defaults.map((def) => {
-    const fromSaved = saved.find((p) => p.id === def.id);
-    if (!fromSaved) return def;
-    return {
-      ...def,
-      status: fromSaved.status === 'draft' ? 'draft' : def.status,
-    };
-  });
-}
-
-/** Browser-only: admin edits in localStorage (never relied on for SEO) */
-export function loadPostsFromStorage(): BlogPost[] {
-  if (typeof window === 'undefined') return getDefaultPosts();
-
-  try {
-    const defaults = getDefaultPosts();
-    const version = localStorage.getItem(BLOG_STORAGE_VERSION_KEY);
-    const savedRaw = localStorage.getItem(BLOG_STORAGE_KEY);
-    const saved = savedRaw ? (JSON.parse(savedRaw) as BlogPost[]) : null;
-    const synced = syncPostsWithDefaults(saved);
-
-    const needsPersist =
-      version !== String(BLOG_STORAGE_VERSION) ||
-      !savedRaw ||
-      synced.length !== saved?.length;
-
-    if (needsPersist) {
-      localStorage.setItem(BLOG_STORAGE_VERSION_KEY, String(BLOG_STORAGE_VERSION));
-      localStorage.setItem(BLOG_STORAGE_KEY, JSON.stringify(synced));
-    }
-
-    return synced;
-  } catch {
-    const defaults = getDefaultPosts();
-    localStorage.setItem(BLOG_STORAGE_VERSION_KEY, String(BLOG_STORAGE_VERSION));
-    localStorage.setItem(BLOG_STORAGE_KEY, JSON.stringify(defaults));
-    return defaults;
-  }
-}
-
-export function savePostsToStorage(posts: BlogPost[]): void {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(BLOG_STORAGE_KEY, JSON.stringify(posts));
+  return PUBLISHED.find((post) => post.id === id);
 }

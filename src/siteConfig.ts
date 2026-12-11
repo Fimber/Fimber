@@ -4,9 +4,9 @@ export const SITE_URL =
   'https://fimberelemuwa.com';
 
 export const SITE_NAME = 'Fimber Elemuwa';
-export const SITE_TAGLINE = 'Technical Content Specialist';
+export const SITE_TAGLINE = 'Technical Content Specialist & Strategist';
 export const SITE_DESCRIPTION =
-  'Fimber Elemuwa turns complex developer tools into content that ranks and converts, then builds the frontends that ship it. Work for Decodo, Bright Data, Prerender.io and LogRocket.';
+  'Fimber Elemuwa is a technical content specialist and strategist for developer tools: content strategy, technical SEO and hands-on articles for Decodo, Bright Data, Prerender.io and LogRocket.';
 
 export const BLOG_PAGE_DESCRIPTION =
   'Writing on web data, technical SEO, AI search and the craft of explaining software.';
@@ -16,7 +16,7 @@ export const SOCIAL_LINKS = {
   twitter: 'https://x.com/Fimbosky21',
   instagram: 'https://www.instagram.com/fimberelems/',
   logrocket: 'https://blog.logrocket.com/author/fimberelemuwa/',
-  email: 'mailto:fimberelemuwa@gmail.com',
+  email: 'mailto:fimber8@gmail.com',
 } as const;
 
 export function postPath(postId: string): string {

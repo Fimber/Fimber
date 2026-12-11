@@ -1,3 +1,9 @@
+---
+title: "How Modern Anti-Bot Systems Work and What Developers Should Know About Web Data Collection"
+summary: "TLS fingerprinting, JS challenges, behavioral analysis, and the legal landscape (CFAA, hiQ, GDPR)—plus how to build defensible data pipelines without defaulting to aggressive scraping."
+date: 2026-05-10
+tags: [Scraping, Web Data, Security, Playwright, Legal]
+---
 Web data collection powers competitive intelligence, price monitoring, AI training pipelines, and market research across nearly every SaaS vertical. But the landscape has changed. Cloudflare, Akamai, and Datadome now deploy multi-layered bot detection that goes far beyond checking User-Agent strings. Simple HTTP requests that worked two years ago return 403 responses today.
 
 This guide breaks down how modern anti-bot systems actually detect scrapers, what legal frameworks govern web data collection, and how developers can build data pipelines that are both technically sound and legally defensible. If you publish findings as long-form [developer-focused content](/writing/post-product-led-content), treat compliance and rate limits as part of the story—not footnotes.

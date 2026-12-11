@@ -131,9 +131,7 @@ export function resolvePageMeta(pathname: string, posts?: BlogPost[]): PageMeta 
 
   const postMatch = path.match(/^\/writing\/([^/]+)$/);
   if (postMatch) {
-    const post =
-      posts?.find((p) => p.id === postMatch[1] && p.status === 'published') ??
-      getPostById(postMatch[1]);
+    const post = posts?.find((p) => p.id === postMatch[1]) ?? getPostById(postMatch[1]);
     if (post) {
       const articleUrl = absoluteUrl(postPath(post.id));
       const title = `${post.title} | ${SITE_NAME}`;

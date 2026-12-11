@@ -1,8 +1,9 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { BlogPost } from '../types';
 import { postPath } from '../siteConfig';
-import { BLOG_CATEGORIES, BLOG_MARQUEE, CONTACT_EMAIL, EXTERNAL_POSTS } from '../data/site';
-import { chars, delay, magnetProps, tiltProps } from '../lib/motion';
+import { BLOG_CATEGORIES, BLOG_MARQUEE, CONTACT_EMAIL } from '../data/site';
+import { chars, delay } from '../lib/motion';
+import { categoryFor, formatPostDate, readMinutes } from '../lib/postMeta';
 
 interface BlogPageProps {
   posts: BlogPost[];
@@ -11,25 +12,14 @@ interface BlogPageProps {
 interface Card {
   id: string;
   category: string;
-  source: string;
+  meta: string;
   title: string;
   excerpt: string;
   href: string;
-  external: boolean;
-  featured?: boolean;
 }
 
-/** Map local post tags onto the listing's category filters. */
-function categoryFor(tags: string[] = []): string {
-  const t = tags.join(' ').toLowerCase();
-  if (t.includes('scrap')) return 'Web scraping';
-  if (t.includes('seo')) return 'Technical SEO';
-  if (/\bai\b|llm/.test(t)) return 'AI';
-  return 'Tutorials';
-}
-
-const linkAttrs = (c: Card) =>
-  c.external ? { href: c.href, target: '_blank', rel: 'noopener noreferrer' } : { href: c.href };
+/** "18 May 2026 · 9 min read" */
+const metaFor = (post: BlogPost) => `${formatPostDate(post.date)} · ${readMinutes(post)} min read`;
 
 function ArrowDisc() {
   return (
@@ -47,26 +37,27 @@ export default function BlogPage({ posts }: BlogPageProps) {
   const [cat, setCat] = useState('All');
   const [email, setEmail] = useState('');
 
-  const cards = useMemo<Card[]>(() => {
-    const external: Card[] = EXTERNAL_POSTS.map((p) => ({ ...p, external: true }));
-    const local: Card[] = posts
-      .filter((p) => p.status === 'published')
-      .map((p) => ({
-        id: p.id,
-        category: categoryFor(p.tags),
-        source: 'fimberelemuwa.com',
-        title: p.title,
-        excerpt: p.excerpt,
-        href: postPath(p.id),
-        external: false,
-      }));
-    return [...external, ...local];
-  }, [posts]);
+  // Your published posts, newest first. The newest one is featured.
+  const cards = useMemo<Card[]>(
+    () =>
+      posts
+        .filter((p) => p.status === 'published')
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+        .map((p) => ({
+          id: p.id,
+          category: categoryFor(p.tags),
+          meta: metaFor(p),
+          title: p.title,
+          excerpt: p.excerpt,
+          href: postPath(p.id),
+        })),
+    [posts]
+  );
+  const topics = BLOG_CATEGORIES.filter((t) => cards.some((c) => c.category === t));
 
-  const featured = cards.find((c) => c.featured);
-  const showFeatured = !!featured && (cat === 'All' || featured.category === cat);
-  const grid = cards.filter((c) => !c.featured && (cat === 'All' || c.category === cat));
-  const n = grid.length + (showFeatured ? 1 : 0);
+  const visible = cards.filter((c) => cat === 'All' || c.category === cat);
+  const [featured, ...grid] = visible;
+  const n = visible.length;
 
   const subscribe = (e: FormEvent) => {
     e.preventDefault();
@@ -98,7 +89,7 @@ export default function BlogPage({ posts }: BlogPageProps) {
             <svg className="fe-spin absolute inset-0" width="150" height="150" viewBox="0 0 150 150" aria-hidden>
               <defs><path id="fe-bcirc" d="M75,75 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0" /></defs>
               <text className="font-mono uppercase" style={{ fontSize: 11.5, letterSpacing: 3 }} fill="#F2EFE8">
-                <textPath href="#fe-bcirc">Read · Clone · Run · Ship · Read · Clone · </textPath>
+                <textPath href="#fe-bcirc" textLength={358} lengthAdjust="spacing">Read · Clone · Run · Ship · Read · Clone · </textPath>
               </text>
             </svg>
             <div className="absolute inset-[46px] rounded-full bg-lime text-ink flex items-center justify-center">
@@ -110,7 +101,7 @@ export default function BlogPage({ posts }: BlogPageProps) {
         </div>
         <div className="fe-grow h-px bg-paper/25 mt-10 mb-8" style={delay(0.4)} />
         <p className="fe-fade m-0 max-w-[760px] font-medium leading-[1.3] tracking-[-0.02em]" style={{ ...delay(0.7), fontSize: 'clamp(20px, 2vw, 28px)' }}>
-          Writing on web data, technical SEO, AI search and the craft of explaining software. Each post links to where it was first published.
+          Writing on web data, technical SEO, AI search and the craft of explaining software. Tutorials, explainers and notes from the work.
         </p>
         <div className="fe-fade flex items-center gap-3.5 mt-7" style={delay(0.85)}>
           <img
@@ -121,7 +112,7 @@ export default function BlogPage({ posts }: BlogPageProps) {
           />
           <div>
             <p className="m-0 font-semibold">Fimber Elemuwa</p>
-            <p className="m-0 mt-0.5 mono text-xs !tracking-[0.08em] text-muted">Technical content specialist</p>
+            <p className="m-0 mt-0.5 mono text-xs !tracking-[0.08em] text-muted">Technical content specialist &amp; strategist</p>
           </div>
         </div>
       </section>
@@ -135,8 +126,9 @@ export default function BlogPage({ posts }: BlogPageProps) {
       </div>
 
       <section className={`${wrap} pt-[72px] pb-10`}>
+        {topics.length > 1 && (
         <div role="group" aria-label="Filter posts by topic" className="fe-slide flex flex-wrap gap-2.5 mb-12">
-          {['All', ...BLOG_CATEGORIES].map((label) => {
+          {['All', ...topics].map((label) => {
             const on = label === cat;
             return (
               <button key={label} type="button" onClick={() => setCat(label)} aria-pressed={on}
@@ -148,19 +140,20 @@ export default function BlogPage({ posts }: BlogPageProps) {
             );
           })}
         </div>
+        )}
 
-        {showFeatured && featured && (
+        {featured && (
           <div className="fe-reveal mb-6">
-            <a {...linkAttrs(featured)} {...tiltProps}
+            <a href={featured.href}
               className="fe-card grid gap-10 p-6 md:p-10 box-border border border-paper/15 rounded-[28px] bg-card no-underline text-paper"
               style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' }}>
               <div className="flex flex-col justify-between gap-8">
                 <div className="flex flex-wrap gap-2.5 items-center">
-                  <span className="mono text-xs px-3 py-2 rounded-full bg-lime text-ink">Featured</span>
+                  <span className="mono text-xs px-3 py-2 rounded-full bg-lime text-ink">{cat === 'All' ? 'Latest' : 'Featured'}</span>
                   <span className="mono text-xs px-3 py-2 rounded-full border border-paper/20">{featured.category}</span>
                 </div>
                 <div>
-                  <p className="m-0 mb-3.5 mono text-[13px] !tracking-[0.08em] text-lime">{featured.source}</p>
+                  <p className="m-0 mb-3.5 mono text-[13px] !tracking-[0.08em] text-lime">{featured.meta}</p>
                   <h2 className="fe-title m-0 mb-4 font-display leading-none tracking-[-0.04em]" style={{ fontSize: 'clamp(34px, 4vw, 58px)' }}>{featured.title}</h2>
                   <p className="m-0 max-w-[560px] text-lg leading-normal text-body">{featured.excerpt}</p>
                 </div>
@@ -183,14 +176,14 @@ export default function BlogPage({ posts }: BlogPageProps) {
         <div className="grid gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))' }}>
           {grid.map((c, i) => (
             <div key={`${cat}-${c.id}`} className="fe-in" style={delay(i * 0.08)}>
-              <a {...linkAttrs(c)} {...tiltProps}
+              <a href={c.href}
                 className="fe-card flex flex-col justify-between gap-8 p-7 min-h-[340px] h-full box-border border border-paper/15 rounded-3xl bg-card no-underline text-paper">
                 <div className="flex justify-between items-center gap-3">
                   <span className="mono text-xs px-3 py-2 rounded-full border border-paper/20">{c.category}</span>
                   <ArrowDisc />
                 </div>
                 <div>
-                  <p className="m-0 mb-2.5 mono text-[13px] !tracking-[0.08em] text-lime">{c.source}</p>
+                  <p className="m-0 mb-2.5 mono text-[13px] !tracking-[0.08em] text-lime">{c.meta}</p>
                   <h3 className="fe-title m-0 mb-3 font-display font-bold text-[28px] leading-[1.1] tracking-[-0.03em]">{c.title}</h3>
                   <p className="m-0 leading-normal text-body line-clamp-3">{c.excerpt}</p>
                 </div>
@@ -198,7 +191,7 @@ export default function BlogPage({ posts }: BlogPageProps) {
             </div>
           ))}
         </div>
-        {n === 0 && <p className="text-muted">No posts in this topic yet.</p>}
+        {n === 0 && <p className="text-muted">{cards.length === 0 ? 'First posts are on the way.' : 'No posts in this topic yet.'}</p>}
       </section>
 
       <section className={`${wrap} pt-20 pb-24`}>
@@ -213,9 +206,9 @@ export default function BlogPage({ posts }: BlogPageProps) {
           <form onSubmit={subscribe} className="flex flex-col gap-3">
             <label htmlFor="fe-email" className="mono text-xs">Email address</label>
             <div className="flex flex-wrap gap-2.5">
-              <input id="fe-email" className="fe-field flex-[1_1_220px] min-h-14 px-5 rounded-full border-[1.5px] border-ink bg-transparent text-ink text-base placeholder:text-ink/55 box-border"
+              <input id="fe-email" className="fe-field flex-[1_1_220px] min-h-14 px-5 rounded-full border-[1.5px] border-ink bg-transparent text-ink text-base placeholder:text-ink/70 box-border"
                 type="email" required autoComplete="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <button type="submit" {...magnetProps}
+              <button type="submit"
                 className="fe-btn min-h-14 px-7 rounded-full bg-ink text-paper font-semibold text-base cursor-pointer">
                 Subscribe
               </button>

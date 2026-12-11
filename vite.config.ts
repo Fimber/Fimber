@@ -3,11 +3,16 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import { vitePrerenderPlugin } from 'vite-prerender-plugin';
-import { DEFAULT_POST_META } from './src/data/postsMeta';
+import { readdirSync, readFileSync } from 'fs';
+import { parseArticle, publishedNewestFirst } from './src/lib/frontmatter';
 
-const postPrerenderRoutes = DEFAULT_POST_META.filter((post) => post.status === 'published').map(
-  (post) => `/writing/${post.id}`
-);
+// One page per published Markdown file in src/data/articles
+const articlesDir = path.resolve(__dirname, 'src/data/articles');
+const postPrerenderRoutes = publishedNewestFirst(
+  readdirSync(articlesDir)
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => parseArticle(name.replace(/\.md$/, ''), readFileSync(path.join(articlesDir, name), 'utf8')))
+).map((post) => `/writing/${post.id}`);
 
 /**
  * The prerender script is bundled for the browser, so it loads react-dom/server.browser,
@@ -66,11 +71,9 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (!id.includes('node_modules')) {
-              if (id.includes('src/lib/markdown')) {
-                return 'markdown';
-              }
-              if (id.includes('postContents') || id.includes('AdminPanel')) {
-                return 'admin-content';
+              // Article text lives in its own chunk so the home page JS stays small
+              if (id.includes('/data/articles/')) {
+                return 'articles';
               }
               if (id.includes('BlogPostRoute') || id.includes('BlogPostPage')) {
                 return 'blog-post';

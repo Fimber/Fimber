@@ -4,23 +4,37 @@ import {
   ABOUT_STATS,
   CLIENT_WORDMARKS,
   CONTACT_EMAIL,
-  HERO_MARQUEE,
-  HERO_VERBS,
   SERVICE_MODES,
   SOCIALS,
+  RECOMMENDATIONS_URL,
+  TESTIMONIALS,
   WORK,
+  type ServiceMode,
+  type WorkItem,
 } from '../data/site';
-import { chars, delay, magnetProps, tiltProps } from '../lib/motion';
+import { chars, delay } from '../lib/motion';
+import WorkCard from '../components/WorkCard';
 
-interface HomePageProps {
-  /** Play the lime "FE." loader and hold the hero entrance until it clears. */
-  intro: boolean;
-}
+/** In `npm run dev` only, empty outcome and quote slots show placeholders so you can see where they go. */
+const SHOW_TODOS = import.meta.env.DEV;
+
+// Built only in dev: Vite replaces SHOW_TODOS with false in production, so this is dropped from the bundle.
+const PLACEHOLDER_QUOTES = !SHOW_TODOS
+  ? []
+  : [1, 2, 3].map(() => ({
+      quote: '[Dev only: paste a one or two sentence quote from a client editor or manager into TESTIMONIALS in src/data/site.ts.]',
+      name: '[Name]',
+      role: '[Role, Company]',
+      href: undefined as string | undefined,
+    }));
 
 const PORTRAIT = '/images/fimber-portrait.webp';
+const LINKEDIN_URL = SOCIALS.find((s) => s.label === 'LinkedIn')?.href ?? 'https://www.linkedin.com/in/fimber-elemuwa';
 
 const ABOUT_TEXT =
-  'Trained in a microbiology lab, now writing for developer tools. The lab taught me to break systems into parts, test every claim and explain the result so anyone can follow it.';
+  'Trained in a microbiology lab, now running content for developer tools. The lab taught me to break systems into parts, test every claim and turn what I find into a plan a whole team can follow.';
+/** Words in the About paragraph shown in lime. */
+const ABOUT_LIME = new Set(['developer', 'tools.']);
 
 const scrollTo = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
   const el = document.getElementById(id);
@@ -44,27 +58,16 @@ function Arrow({ down = false, size = 20 }: { down?: boolean; size?: number }) {
 
 const wrap = 'max-w-[1360px] mx-auto px-5 md:px-10 box-border';
 
-export default function HomePage({ intro }: HomePageProps) {
-  const [mode, setMode] = useState<'write' | 'build'>('write');
-  const base = intro ? 1.35 : 0.1;
+export default function HomePage() {
+  const [mode, setMode] = useState<ServiceMode>('strategy');
+  const base = 0.1;
+  const quotes = TESTIMONIALS.length > 0 ? TESTIMONIALS : PLACEHOLDER_QUOTES;
   const d = (n: number) => delay(base + n);
   const socials = SOCIALS.filter((s) => s.href);
   const words = ABOUT_TEXT.split(' ');
 
   return (
     <main id="top">
-      {intro && (
-        <div className="fe-loader bg-lime text-ink" aria-hidden>
-          <span className="block overflow-hidden">
-            <span className="fe-logo font-display leading-[0.9] tracking-[-0.06em]" style={{ fontSize: 'clamp(80px, 14vw, 180px)' }}>
-              FE.
-            </span>
-          </span>
-          <span className="block w-[220px] h-0.5 bg-ink/20">
-            <span className="fe-loadbar block h-0.5 bg-ink" />
-          </span>
-        </div>
-      )}
 
       {/* ---------- Hero ---------- */}
       <section className={`relative ${wrap} pt-12 md:pt-[72px] pb-14`}>
@@ -75,7 +78,7 @@ export default function HomePage({ intro }: HomePageProps) {
         </div>
 
         <div className="fe-fade relative flex flex-wrap justify-between gap-3 mono text-[13px] text-muted mb-7" style={d(0.15)}>
-          <span>Technical content specialist</span>
+          <span>Technical content specialist &amp; strategist</span>
           <span>Port Harcourt, NG · GMT+1</span>
         </div>
 
@@ -97,9 +100,9 @@ export default function HomePage({ intro }: HomePageProps) {
           </span>
           <span className="fe-mask" aria-hidden>
             {chars('Elemuwa', base + 0.3).map((c, i) => (
-              <span key={i} className="fe-char outline-text" style={{ animationDelay: c.d, WebkitTextStrokeWidth: 2 }}>{c.ch}</span>
+              <span key={i} className="fe-char text-lime" style={{ animationDelay: c.d }}>{c.ch}</span>
             ))}
-            <span className="fe-char text-lime" style={d(0.95)}>.</span>
+            <span className="fe-char text-paper" style={d(0.95)}>.</span>
           </span>
         </h1>
 
@@ -107,7 +110,7 @@ export default function HomePage({ intro }: HomePageProps) {
 
         <div className="relative grid gap-10 items-center" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))' }}>
           <p className="fe-fade m-0 font-medium leading-[1.25] tracking-[-0.02em]" style={{ ...d(0.75), fontSize: 'clamp(22px, 2.2vw, 32px)' }}>
-            I turn complex developer tools into content that ranks, teaches and converts, then build the frontends that ship it
+            I plan and write the content that helps developer tools get found, understood and adopted
             <span className="fe-caret text-lime">_</span>
           </p>
           <div className="fe-fade flex justify-center" style={d(0.95)}>
@@ -115,21 +118,21 @@ export default function HomePage({ intro }: HomePageProps) {
               <svg className="fe-spin absolute inset-0" width="168" height="168" viewBox="0 0 168 168" aria-hidden>
                 <defs><path id="fe-circ" d="M84,84 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0" /></defs>
                 <text className="font-mono uppercase" style={{ fontSize: 12.5, letterSpacing: 3.2 }} fill="#F2EFE8">
-                  <textPath href="#fe-circ">Writes code · Codes writing · Ships both · </textPath>
+                  <textPath href="#fe-circ" textLength={408} lengthAdjust="spacing">Strategy · Search · Writing · Docs · </textPath>
                 </text>
               </svg>
-              <a href="#services" onClick={(e) => scrollTo(e, 'services')} aria-label="Scroll to services" {...magnetProps}
+              <a href="#services" onClick={(e) => scrollTo(e, 'services')} aria-label="Scroll to services"
                 className="fe-btn absolute inset-[52px] rounded-full bg-lime text-ink flex items-center justify-center">
                 <Arrow down size={28} />
               </a>
             </div>
           </div>
           <div className="fe-fade flex flex-wrap gap-3.5 md:justify-end" style={d(1.1)}>
-            <a href="#work" onClick={(e) => scrollTo(e, 'work')} {...magnetProps}
+            <a href="#work" onClick={(e) => scrollTo(e, 'work')}
               className="fe-btn inline-flex items-center min-h-[52px] px-7 rounded-full bg-lime text-ink font-semibold no-underline">
               See the work
             </a>
-            <a href="#contact" onClick={(e) => scrollTo(e, 'contact')} {...magnetProps}
+            <a href="#contact" onClick={(e) => scrollTo(e, 'contact')}
               className="fe-btn inline-flex items-center min-h-[52px] px-7 rounded-full border border-paper/35 font-semibold no-underline">
               Start a project
             </a>
@@ -137,27 +140,9 @@ export default function HomePage({ intro }: HomePageProps) {
         </div>
       </section>
 
-      {/* ---------- Crossed ribbons ---------- */}
-      <div aria-hidden className="fe-fade relative h-[200px] mt-6 mb-10" style={d(1.1)}>
-        <div className="absolute -left-[5%] -right-[5%] top-10 -rotate-3 bg-lime text-ink py-[18px] overflow-hidden z-[1]">
-          <div className="fe-marq flex w-max font-display uppercase text-[28px] md:text-[40px] tracking-[-0.02em] whitespace-nowrap">
-            {[...HERO_MARQUEE, ...HERO_MARQUEE, ...HERO_MARQUEE].map((b, i) => (
-              <span key={i} className="flex"><span className="px-7">{b}</span><span>✦</span></span>
-            ))}
-          </div>
-        </div>
-        <div className="absolute -left-[5%] -right-[5%] top-[70px] rotate-[2.5deg] bg-ink border-y border-paper/30 py-4 overflow-hidden">
-          <div className="fe-marq-rev flex w-max font-mono uppercase text-base md:text-lg tracking-[0.12em] whitespace-nowrap">
-            {Array.from({ length: 4 }, () => HERO_VERBS).flat().map((b, i) => (
-              <span key={i} className="flex"><span className="px-8">{b}</span><span className="text-lime">/</span></span>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* ---------- Clients ---------- */}
       <section className={`${wrap} pt-10 pb-6`}>
-        <p className="fe-slide m-0 mono text-[13px] text-muted">Written for teams building developer infrastructure</p>
+        <p className="fe-slide m-0 mono text-[13px] text-muted">Content strategy and writing for teams building developer infrastructure</p>
       </section>
       <div className="fe-reveal overflow-hidden border-y border-paper/10 py-7">
         <div className="fe-marq flex w-max items-center font-display font-bold tracking-[-0.03em] whitespace-nowrap text-dim" style={{ fontSize: 'clamp(32px, 4vw, 56px)' }}>
@@ -176,11 +161,11 @@ export default function HomePage({ intro }: HomePageProps) {
           <div>
             <Label>01 / Services</Label>
             <h2 className="fe-clip m-0 font-display uppercase leading-[0.92] tracking-[-0.04em]" style={{ fontSize: 'clamp(44px, 6.5vw, 96px)' }}>
-              Two modes.<br />One brain.
+              Strategy first.<br />Then the craft.
             </h2>
           </div>
           <div className="fe-zoom flex p-1.5 gap-1 border border-paper/25 rounded-full" role="group" aria-label="Switch mode">
-            {(['write', 'build'] as const).map((m) => (
+            {(['strategy', 'content'] as const).map((m) => (
               <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m}
                 className={`min-h-12 px-[26px] rounded-full mono text-sm !tracking-[0.08em] transition-colors duration-400 cursor-pointer ${
                   mode === m ? 'bg-lime text-ink' : 'bg-transparent text-paper'
@@ -202,51 +187,82 @@ export default function HomePage({ intro }: HomePageProps) {
         </div>
       </section>
 
-      {/* ---------- Work ---------- */}
+      {/* ---------- Work: mini case studies ---------- */}
       <section id="work" className={`${wrap} pt-24 md:pt-[120px] pb-14 scroll-mt-6`}>
         <div className="flex flex-wrap items-end justify-between gap-6 mb-14">
           <div>
             <Label>02 / Selected work</Label>
             <h2 className="fe-clip m-0 font-display uppercase leading-[0.92] tracking-[-0.04em]" style={{ fontSize: 'clamp(44px, 6.5vw, 96px)' }}>
-              Proof,<br /><span className="outline-text">not promises</span>
+              Proof,<br /><span className="text-lime">not promises</span>
             </h2>
           </div>
           <p className="fe-slide m-0 max-w-[380px] text-lg leading-normal text-body">
-            Articles, docs and products for web data, SEO, AI memory and code review teams.
+            Strategy, articles and docs for web data, technical SEO, AI and code review teams.
           </p>
         </div>
-        <div className="grid gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))' }}>
-          {WORK.map((w, i) => {
-            const linkAttrs = w.href ? { href: w.href, target: '_blank', rel: 'noopener noreferrer' } : {};
-            return (
-              <div key={w.title} className="fe-reveal">
-                <a {...linkAttrs} {...tiltProps}
-                  className="fe-card flex flex-col gap-5 p-7 min-h-[420px] h-full box-border border border-paper/15 rounded-3xl bg-card no-underline text-paper">
-                  <div className="flex justify-between items-center">
-                    <span className="mono text-xs px-3 py-2 rounded-full border border-paper/20">{w.category}</span>
-                    <span className="fe-arrow w-11 h-11 rounded-full bg-lime text-ink flex items-center justify-center"><Arrow /></span>
-                  </div>
-                  <div className="relative flex-1 min-h-[150px] flex items-center justify-end overflow-hidden">
-                    <svg className="fe-spin-rev absolute left-0 opacity-50" width="150" height="150" viewBox="0 0 150 150" aria-hidden>
-                      <circle cx="75" cy="75" r="70" fill="none" stroke="#F2EFE8" strokeWidth="1" strokeDasharray="3 9" />
-                      <circle cx="75" cy="5" r="5" fill="#D4FF3A" />
-                    </svg>
-                    <span className="fe-num font-display text-[150px] leading-[0.8] tracking-[-0.06em]"
-                      style={{ WebkitTextFillColor: 'transparent', WebkitTextStroke: '1.5px rgba(242,239,232,0.55)' }}>
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="m-0 mb-2 mono text-[13px] !tracking-[0.08em] text-lime">{w.client}</p>
-                    <h3 className="m-0 mb-2.5 font-display font-bold text-[28px] leading-[1.1] tracking-[-0.03em]">{w.title}</h3>
-                    <p className="m-0 leading-normal text-body">{w.description}</p>
-                  </div>
-                </a>
-              </div>
-            );
-          })}
+        <div className="grid gap-7" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))' }}>
+          {WORK.map((w: WorkItem, i) => (
+            <div key={w.title} className="fe-reveal">
+              <WorkCard w={w} index={i} />
+            </div>
+          ))}
         </div>
       </section>
+
+      {/* ---------- Kind words: LinkedIn recommendations from managers and editors ---------- */}
+      {quotes.length > 0 && (
+        <section aria-labelledby="fe-kind" className={`${wrap} pt-24 md:pt-[120px] pb-5`}>
+          <p className="fe-slide mono text-[13px] text-lime m-0 mb-4">Kind words</p>
+          <div className="flex flex-wrap items-end justify-between gap-6 mb-14">
+            <h2 id="fe-kind" className="fe-clip m-0 font-display uppercase leading-[0.92] tracking-[-0.04em]" style={{ fontSize: 'clamp(44px, 6.5vw, 96px)' }}>
+              From the<br /><span className="text-lime">editors</span>
+            </h2>
+            <p className="fe-slide m-0 max-w-[380px] text-lg leading-normal text-body">
+              What the people who managed my work say, from recommendations on LinkedIn.
+            </p>
+          </div>
+          <div className="grid gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' }}>
+            {quotes.map((q, i) => (
+              <figure key={i} className={`fe-reveal m-0 flex flex-col justify-between gap-10 p-8 rounded-3xl bg-card border ${
+                TESTIMONIALS.length ? 'border-paper/20' : 'border-dashed border-paper/30'
+              }`}>
+                <div>
+                  <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden>
+                    <path fill="#D4FF3A" d="M0 32V19.2C0 8.6 5.4 2.2 16.2 0l1.6 4.4C12 6.2 9.2 9.6 8.8 14.4H16V32H0zm22 0V19.2C22 8.6 27.4 2.2 38.2 0l1.6 4.4C34 6.2 31.2 9.6 30.8 14.4H38V32H22z" />
+                  </svg>
+                  <blockquote className="m-0 mt-6 font-read text-[22px] leading-[1.45] text-[#CFCBC3]">{q.quote}</blockquote>
+                </div>
+                <figcaption className="flex items-center gap-3.5">
+                  {TESTIMONIALS.length ? (
+                    <span aria-hidden className="w-11 h-11 rounded-full bg-lime text-ink flex items-center justify-center flex-none font-display text-sm tracking-[-0.02em]">
+                      {q.name.split(' ').map((p) => p[0]).slice(0, 2).join('')}
+                    </span>
+                  ) : (
+                    <span aria-hidden className="w-11 h-11 rounded-full border border-dashed border-paper/35 flex-none" />
+                  )}
+                  <span>
+                    <span className="block font-semibold">
+                      {q.href ? <a href={q.href} target="_blank" rel="noopener noreferrer" className="hover:text-lime">{q.name}</a> : q.name}
+                    </span>
+                    <span className="block font-mono text-[13px] text-muted mt-0.5">{q.role}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          {TESTIMONIALS.length > 0 && (
+            <a href={RECOMMENDATIONS_URL} target="_blank" rel="noopener noreferrer"
+              className="fe-slide inline-flex items-center gap-2.5 mt-10 min-h-11 font-semibold no-underline hover:text-lime transition-colors">
+              Read the full recommendations on LinkedIn
+              <span className="fe-arrow w-9 h-9 rounded-full bg-lime text-ink inline-flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </a>
+          )}
+        </section>
+      )}
 
       {/* ---------- About ---------- */}
       <section id="about" className={`${wrap} pt-24 md:pt-[120px] pb-14 scroll-mt-6`}>
@@ -267,7 +283,7 @@ export default function HomePage({ intro }: HomePageProps) {
               <svg className="fe-spin absolute inset-0" width="140" height="140" viewBox="0 0 168 168" aria-hidden>
                 <defs><path id="fe-circ3" d="M84,84 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0" /></defs>
                 <text className="font-mono uppercase" style={{ fontSize: 12.5, letterSpacing: 3.4 }} fill="#F2EFE8">
-                  <textPath href="#fe-circ3">Port Harcourt · Nigeria · GMT+1 · </textPath>
+                  <textPath href="#fe-circ3" textLength={408} lengthAdjust="spacing">Port Harcourt · Nigeria · GMT+1 · </textPath>
                 </text>
               </svg>
               <span className="absolute inset-11 rounded-full bg-lime text-ink flex items-center justify-center font-display text-xl tracking-[-0.03em]">
@@ -283,7 +299,7 @@ export default function HomePage({ intro }: HomePageProps) {
                 animationRange: `cover ${a.toFixed(1)}% cover ${(a + 7).toFixed(1)}%`,
               } as CSSProperties;
               return (
-                <span key={i} className={`fe-word inline-block ${i === 8 || i === 9 ? 'text-lime' : ''}`} style={style}>{w}</span>
+                <span key={i} className={`fe-word inline-block ${ABOUT_LIME.has(w) ? 'text-lime' : ''}`} style={style}>{w}</span>
               );
             })}
           </p>
@@ -324,19 +340,19 @@ export default function HomePage({ intro }: HomePageProps) {
           Hard product<br />to explain<span className="text-lime">?</span>
         </h2>
         <div className="flex flex-wrap items-center justify-between gap-10 mt-14">
-          <a className="fe-slide font-display font-bold tracking-[-0.03em] underline underline-offset-[10px] decoration-2 break-all hover:text-lime transition-colors"
-            href={`mailto:${CONTACT_EMAIL}`} style={{ fontSize: 'clamp(24px, 3vw, 44px)' }}>
+          <a className="fe-slide font-display font-bold tracking-[-0.03em] underline underline-offset-[10px] decoration-2 [overflow-wrap:anywhere] hover:text-lime transition-colors"
+            href={`mailto:${CONTACT_EMAIL}`} style={{ fontSize: 'clamp(20px, 3vw, 44px)' }}>
             {CONTACT_EMAIL}
           </a>
           <div className="fe-zoom relative w-[220px] h-[220px]">
             <svg className="fe-spin absolute inset-0" width="220" height="220" viewBox="0 0 220 220" aria-hidden>
               <defs><path id="fe-circ2" d="M110,110 m-96,0 a96,96 0 1,1 192,0 a96,96 0 1,1 -192,0" /></defs>
               <text className="font-mono uppercase" style={{ fontSize: 13, letterSpacing: 4 }} fill="#A9A69F">
-                <textPath href="#fe-circ2">Available for select projects · Reply within a day · </textPath>
+                <textPath href="#fe-circ2" textLength={596} lengthAdjust="spacing">Available for select projects · Reply within a day · </textPath>
               </text>
             </svg>
-            <a href={`mailto:${CONTACT_EMAIL}`} {...magnetProps}
-              className="fe-btn absolute inset-7 rounded-full bg-lime text-ink flex items-center justify-center no-underline font-display text-[22px] uppercase tracking-[-0.02em]">
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Let's talk on LinkedIn (opens in a new tab)"
+              className="fe-btn absolute inset-7 rounded-full bg-lime text-ink flex items-center justify-center text-center px-5 no-underline font-display text-[22px] leading-[1.05] uppercase tracking-[-0.02em]">
               Let&apos;s talk
             </a>
           </div>

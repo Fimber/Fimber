@@ -3,7 +3,7 @@ import type { MouseEvent } from 'react';
 interface SiteNavProps {
   pathname: string;
   onNavigate: (path: string) => void;
-  /** Seconds to wait before the header fades in (after the intro loader). */
+  /** Seconds to wait before the header fades in. */
   delay?: string;
 }
 
@@ -22,7 +22,7 @@ const PAGE_LINKS = [
   { label: 'Contact', href: '/#contact' },
 ];
 
-export default function SiteNav({ pathname, onNavigate, delay = '0s' }: SiteNavProps) {
+export default function SiteNav({ pathname, onNavigate, delay = '0.1s' }: SiteNavProps) {
   const links = pathname === '/' ? HOME_LINKS : PAGE_LINKS;
 
   const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {

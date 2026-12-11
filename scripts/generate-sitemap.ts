@@ -1,7 +1,7 @@
-import { mkdirSync, writeFileSync } from 'fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { DEFAULT_POST_META } from '../src/data/postsMeta';
+import { parseArticle, publishedNewestFirst } from '../src/lib/frontmatter';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(__dirname, '..');
@@ -9,13 +9,19 @@ const publicDir = join(rootDir, 'public');
 
 const SITE_URL = (process.env.VITE_SITE_URL ?? 'https://fimberelemuwa.com').replace(/\/$/, '');
 const SITE_NAME = 'Fimber Elemuwa';
-const SITE_TAGLINE = 'B2B SaaS Technical Content Specialist';
+const SITE_TAGLINE = 'Technical Content Specialist & Strategist';
 const SITE_DESCRIPTION =
-  'Fimber Elemuwa writes technical tutorials, API documentation, and product-led content for B2B SaaS companies. Clients include LogRocket, Permify, Decodo, and Refine.';
+  'Fimber Elemuwa is a technical content specialist and strategist for developer tools: content strategy, technical SEO and hands-on articles for Decodo, Bright Data, Prerender.io and LogRocket.';
 const BLOG_DESCRIPTION =
   'Technical articles on B2B SaaS, developer tooling, security, scraping, and content strategy.';
 
-const publishedPosts = DEFAULT_POST_META.filter((post) => post.status === 'published');
+// Same source as the site: one Markdown file per article in src/data/articles
+const articlesDir = join(rootDir, 'src', 'data', 'articles');
+const publishedPosts = publishedNewestFirst(
+  readdirSync(articlesDir)
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => parseArticle(name.replace(/\.md$/, ''), readFileSync(join(articlesDir, name), 'utf8')))
+);
 
 const postPaths = publishedPosts.map((post) => `/writing/${post.id}`);
 
@@ -87,7 +93,7 @@ ${articleLines}
 - [LinkedIn](https://www.linkedin.com/in/fimber-elemuwa)
 - [X / Twitter](https://x.com/Fimbosky21)
 - [Instagram](https://www.instagram.com/fimberelems/)
-- [Email](mailto:fimberelemuwa@gmail.com)
+- [Email](mailto:fimber8@gmail.com)
 `;
 
 mkdirSync(publicDir, { recursive: true });

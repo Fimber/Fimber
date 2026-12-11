@@ -1,3 +1,9 @@
+---
+title: "Building Fine-Grained Role Based Access Control (RBAC) in React Apps"
+summary: "Architect permission-based RBAC in React: context checkers, Guard components, protected routes, server middleware, multi-tenant orgs, and tests—with Permify-ready patterns."
+date: 2026-05-18
+tags: [Security, RBAC, React, TypeScript, Permify]
+---
 Enterprise SaaS applications demand more than a binary authenticated/unauthenticated gate. A billing manager shouldn't see the user management panel. An editor shouldn't trigger destructive database operations. A viewer shouldn't even see the button that does it.
 
 This guide covers how to architect a fine-grained, permission-based access control system in React that scales from a three-person startup to a multi-tenant enterprise product. We'll build every layer: the permission model, the React context, declarative guard components, protected routes, API-layer enforcement, and testing strategies.

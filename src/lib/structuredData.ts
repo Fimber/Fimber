@@ -16,9 +16,9 @@ export function personJsonLd() {
     '@type': 'Person',
     name: SITE_NAME,
     url: SITE_URL,
-    jobTitle: 'Technical Content Specialist',
+    jobTitle: 'Technical Content Specialist & Strategist',
     description:
-      'B2B SaaS technical content specialist focused on developer tutorials, API documentation, and product-led content.',
+      'Technical content specialist and strategist for developer tools, focused on content strategy, technical SEO, tutorials and documentation.',
     sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.logrocket],
   };
 }

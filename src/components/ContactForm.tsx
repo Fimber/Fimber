@@ -28,7 +28,7 @@ export default function ContactForm() {
       message || '(No additional details)',
     ].join('\n');
 
-    window.location.href = `mailto:fimberelemuwa@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:fimber8@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   const inputClass =

@@ -1,18 +1,15 @@
-import { Lock } from 'lucide-react';
-
 interface SiteFooterProps {
-  onAdminOpen: () => void;
   variant?: 'home' | 'blog';
   onNavigate: (path: string) => void;
 }
 
-/** Giant outlined name marquee + meta row. */
-export default function SiteFooter({ onAdminOpen, variant = 'home', onNavigate }: SiteFooterProps) {
+/** Giant name marquee + meta row. */
+export default function SiteFooter({ variant = 'home', onNavigate }: SiteFooterProps) {
   return (
     <footer className="border-t border-paper/10 pt-6">
       <div aria-hidden className="overflow-hidden">
         <div
-          className="fe-marq flex w-max font-display uppercase whitespace-nowrap leading-[0.9] tracking-[-0.06em] outline-text text-paper/35"
+          className="fe-marq flex w-max font-display uppercase whitespace-nowrap leading-[0.9] tracking-[-0.06em] text-paper"
           style={{ fontSize: 'clamp(100px, 18vw, 280px)' }}
         >
           {[0, 1, 2, 3].map((i) => (
@@ -26,9 +23,6 @@ export default function SiteFooter({ onAdminOpen, variant = 'home', onNavigate }
         <span>© 2026 Fimber Elemuwa</span>
         <span>{variant === 'blog' ? 'fimberelemuwa.com/blog' : 'fimberelemuwa.com'}</span>
         <span className="flex items-center gap-5">
-          <button type="button" onClick={onAdminOpen} className="opacity-40 hover:opacity-100 hover:text-lime transition" aria-label="Open admin panel">
-            <Lock className="w-3 h-3" />
-          </button>
           {variant === 'blog' ? (
             <a className="fe-roll" href="/" onClick={(e) => { e.preventDefault(); onNavigate('/'); }}>
               <span data-text="Back home ↑">Back home ↑</span>
