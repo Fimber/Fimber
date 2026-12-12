@@ -7,10 +7,13 @@ import {
   personJsonLd,
   professionalServiceJsonLd,
   websiteJsonLd,
+  writingPageJsonLd,
 } from './structuredData';
 import {
   BLOG_PAGE_DESCRIPTION,
+  GSC_VERIFICATION,
   SITE_DESCRIPTION,
+  WRITING_PAGE_DESCRIPTION,
   SITE_NAME,
   SITE_TAGLINE,
   absoluteUrl,
@@ -96,6 +99,7 @@ export function resolvePageMeta(pathname: string, posts?: BlogPost[]): PageMeta 
       headElements: [
         canonical(url),
         meta('description', SITE_DESCRIPTION),
+        ...(GSC_VERIFICATION ? [meta('google-site-verification', GSC_VERIFICATION)] : []),
         ...socialMeta({ title: homeTitle, description: SITE_DESCRIPTION, url, imageUrl: ogImage }),
         jsonLdScript(personJsonLd()),
         jsonLdScript(websiteJsonLd()),
@@ -129,11 +133,33 @@ export function resolvePageMeta(pathname: string, posts?: BlogPost[]): PageMeta 
     };
   }
 
-  const postMatch = path.match(/^\/writing\/([^/]+)$/);
+  if (path === '/writing') {
+    const url = absoluteUrl('/writing');
+    const title = `Published writing | ${SITE_NAME}`;
+    const ogImage = resolveOgImage();
+    return {
+      title,
+      description: WRITING_PAGE_DESCRIPTION,
+      canonicalUrl: url,
+      ogImage,
+      headElements: [
+        canonical(url),
+        meta('description', WRITING_PAGE_DESCRIPTION),
+        ...socialMeta({ title, description: WRITING_PAGE_DESCRIPTION, url, imageUrl: ogImage }),
+        jsonLdScript(writingPageJsonLd()),
+        jsonLdScript(
+          breadcrumbJsonLd([
+            { name: 'Home', url: absoluteUrl('/') },
+            { name: 'Writing', url },
+          ])
+        ),
+      ],
+    };
+  }
+
+  const postMatch = path.match(/^\/blog\/([^/]+)$/);
   if (postMatch) {
-    const post =
-      posts?.find((p) => p.id === postMatch[1] && p.status === 'published') ??
-      getPostById(postMatch[1]);
+    const post = posts?.find((p) => p.id === postMatch[1]) ?? getPostById(postMatch[1]);
     if (post) {
       const articleUrl = absoluteUrl(postPath(post.id));
       const title = `${post.title} | ${SITE_NAME}`;

@@ -1,4 +1,5 @@
 import { BlogPost } from '../types';
+import { WRITING } from '../data/writing';
 import {
   BLOG_PAGE_DESCRIPTION,
   SITE_DESCRIPTION,
@@ -6,6 +7,7 @@ import {
   SITE_TAGLINE,
   SITE_URL,
   SOCIAL_LINKS,
+  WRITING_PAGE_DESCRIPTION,
   absoluteUrl,
   postPath,
 } from '../siteConfig';
@@ -16,9 +18,9 @@ export function personJsonLd() {
     '@type': 'Person',
     name: SITE_NAME,
     url: SITE_URL,
-    jobTitle: 'Technical Content Writer',
+    jobTitle: 'Technical Content Specialist & Strategist',
     description:
-      'B2B SaaS technical content writer specializing in developer tutorials, API documentation, and product-led content.',
+      'Technical content specialist and strategist for developer tools, focused on content strategy, technical SEO, tutorials and documentation.',
     sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.logrocket],
   };
 }
@@ -117,5 +119,25 @@ export function professionalServiceJsonLd() {
       'SEO Content',
       'Developer Documentation',
     ],
+  };
+}
+
+/** /writing: the list of published client articles */
+export function writingPageJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `Published writing by ${SITE_NAME}`,
+    url: absoluteUrl('/writing'),
+    description: WRITING_PAGE_DESCRIPTION,
+    author: { '@type': 'Person', name: SITE_NAME, url: SITE_URL },
+    hasPart: WRITING.map((entry) => ({
+      '@type': 'Article',
+      headline: entry.title,
+      url: entry.url,
+      datePublished: entry.date,
+      author: { '@type': 'Person', name: SITE_NAME, url: SITE_URL },
+      publisher: { '@type': 'Organization', name: entry.client },
+    })),
   };
 }

@@ -1,7 +1,7 @@
-import { mkdirSync, writeFileSync } from 'fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { DEFAULT_POST_META } from '../src/data/postsMeta';
+import { parseArticle, publishedNewestFirst } from '../src/lib/frontmatter';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(__dirname, '..');
@@ -9,17 +9,23 @@ const publicDir = join(rootDir, 'public');
 
 const SITE_URL = (process.env.VITE_SITE_URL ?? 'https://fimberelemuwa.com').replace(/\/$/, '');
 const SITE_NAME = 'Fimber Elemuwa';
-const SITE_TAGLINE = 'B2B SaaS Technical Content Writer';
+const SITE_TAGLINE = 'Technical Content Specialist & Strategist';
 const SITE_DESCRIPTION =
-  'Fimber Elemuwa writes technical tutorials, API documentation, and product-led content for B2B SaaS companies. Clients include LogRocket, Permify, Decodo, and Refine.';
+  'Fimber Elemuwa is a technical content specialist and strategist for developer tools: content strategy, technical SEO and hands-on articles for Decodo, Bright Data, Prerender.io and LogRocket.';
 const BLOG_DESCRIPTION =
   'Technical articles on B2B SaaS, developer tooling, security, scraping, and content strategy.';
 
-const publishedPosts = DEFAULT_POST_META.filter((post) => post.status === 'published');
+// Same source as the site: one Markdown file per article in src/data/articles
+const articlesDir = join(rootDir, 'src', 'data', 'articles');
+const publishedPosts = publishedNewestFirst(
+  readdirSync(articlesDir)
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => parseArticle(name.replace(/\.md$/, ''), readFileSync(join(articlesDir, name), 'utf8')))
+);
 
-const postPaths = publishedPosts.map((post) => `/writing/${post.id}`);
+const postPaths = publishedPosts.map((post) => `/blog/${post.id}`);
 
-const allPaths = ['/', '/blog', ...postPaths];
+const allPaths = ['/', '/writing', '/blog', ...postPaths];
 
 function toLastmod(iso: string): string {
   return iso.slice(0, 10);
@@ -36,8 +42,8 @@ const blogLastmod = publishedPosts.reduce(
 const urls = allPaths
   .map((path) => {
     const loc = `${SITE_URL}${path === '/' ? '/' : path}`;
-    const priority = path === '/' ? '1.0' : path === '/blog' ? '0.8' : '0.7';
-    const post = publishedPosts.find((p) => path === `/writing/${p.id}`);
+    const priority = path === '/' ? '1.0' : path === '/blog' || path === '/writing' ? '0.8' : '0.7';
+    const post = publishedPosts.find((p) => path === `/blog/${p.id}`);
     const lastmod = post
       ? toLastmod(post.updatedAt || post.date)
       : path === '/blog'
@@ -59,7 +65,7 @@ ${urls}
 
 const articleLines = publishedPosts
   .map((post) => {
-    const url = `${SITE_URL}/writing/${post.id}`;
+    const url = `${SITE_URL}/blog/${post.id}`;
     const excerpt = post.excerpt.replace(/\s+/g, ' ').trim();
     return `- [${post.title}](${url}): ${excerpt}`;
   })
@@ -71,7 +77,8 @@ const llmsTxt = `# ${SITE_NAME}
 
 ## Main pages
 
-- [Portfolio home](${SITE_URL}/): Services, selected work, experience, testimonials, and contact.
+- [Portfolio home](${SITE_URL}/): Services, selected work with results, testimonials, about, and contact.
+- [Published writing](${SITE_URL}/writing): Client articles for developer tool companies, grouped by topic.
 - [Technical blog](${SITE_URL}/blog): ${BLOG_DESCRIPTION}
 
 ## Articles
@@ -87,7 +94,7 @@ ${articleLines}
 - [LinkedIn](https://www.linkedin.com/in/fimber-elemuwa)
 - [X / Twitter](https://x.com/Fimbosky21)
 - [Instagram](https://www.instagram.com/fimberelems/)
-- [Email](mailto:fimberelemuwa@gmail.com)
+- [Email](mailto:fimber8@gmail.com)
 `;
 
 mkdirSync(publicDir, { recursive: true });

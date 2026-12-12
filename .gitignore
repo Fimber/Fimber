@@ -9,3 +9,6 @@ coverage/
 .vscode/
 .claude/
 .antigravity/
+
+# Hostinger upload package
+fimber-site-hostinger.zip

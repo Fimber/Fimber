@@ -1,5 +1,5 @@
 import BlogPostPage from './BlogPostPage';
-import { getPostById, loadPostsFromStorage } from '../lib/blogPosts';
+import { getPostById } from '../lib/blogPosts';
 import type { BlogPost } from '../types';
 
 interface BlogPostRouteProps {
@@ -8,16 +8,14 @@ interface BlogPostRouteProps {
 }
 
 export default function BlogPostRoute({ id, posts }: BlogPostRouteProps) {
-  const fromList = posts.find((p) => p.id === id && p.status === 'published');
-  // Listing state strips bodies (getCrawlablePosts); always fall back to bundled content.
-  const post =
-    (fromList?.content?.trim() ? fromList : undefined) ?? getPostById(id);
+  const post = getPostById(id);
 
-  if (post) return <BlogPostPage post={post} />;
+  if (post) return <BlogPostPage post={post} posts={posts} />;
 
   return (
-    <div className="min-h-screen bg-[#080808] text-[#E0D8D0] flex items-center justify-center p-8">
-      <p>Article not found.</p>
+    <div className="min-h-screen bg-ink text-paper flex flex-col items-center justify-center gap-6 p-8">
+      <p className="m-0 font-display text-3xl tracking-[-0.03em]">Article not found.</p>
+      <a href="/blog" className="mono text-xs text-lime">All posts</a>
     </div>
   );
 }

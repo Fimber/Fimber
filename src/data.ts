@@ -216,4 +216,3 @@ export const TESTIMONIALS: Testimonial[] = [
     colorClass: 'bg-[#D4AF37]/5 text-[#E0D8D0] border border-white/5'
   }
 ];
-export { DEFAULT_POST_META } from './data/postsMeta';
