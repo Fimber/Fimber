@@ -25,9 +25,8 @@ export const GSC_VERIFICATION = '';
  * Contact form delivery through Web3Forms (https://web3forms.com): create a free access key for your inbox
  * and paste it here. The key is designed to sit in front-end code. While it is empty the form
  * opens the visitor's email app instead, and the page shows a TODO.
- * TODO: add your Web3Forms access key.
  */
-export const CONTACT_FORM_ACCESS_KEY = '';
+export const CONTACT_FORM_ACCESS_KEY = 'af35eb81-04ef-432e-8e0f-e3b814ddcec1';
 export const CONTACT_FORM_ENDPOINT = 'https://api.web3forms.com/submit';
 
 export const SOCIAL_LINKS = {

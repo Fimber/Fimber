@@ -10,14 +10,15 @@ DirectorySlash Off
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # One address for Google: www.fimberelemuwa.com -> https://fimberelemuwa.com
+  # (runs first, so http://www. reaches the final address in a single 301)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
   # Always use HTTPS
   RewriteCond %{HTTPS} off
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
-  # One address for Google: www.fimberelemuwa.com -> fimberelemuwa.com
-  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
   # Blog posts moved from /writing/post-id to /blog/post-id. /writing is now the client articles page.
   # (Only on the original request, so the internal /writing -> /writing/index.html rewrite below is not redirected.)

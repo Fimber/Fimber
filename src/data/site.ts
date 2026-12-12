@@ -14,7 +14,7 @@ export const SOCIALS: { label: string; href: string }[] = [
   { label: 'WhatsApp', href: 'https://wa.me/2348107606468' },
 ];
 
-export const CLIENT_WORDMARKS = ['Decodo', 'Bright Data', 'Prerender.io', 'LogRocket', 'Mem0', 'Scrape.do', 'Permify', 'Hackmamba', 'In Plain English', 'SearchApi', 'CodeRabbit', 'Measure'];
+export const CLIENT_WORDMARKS = ['Decodo', 'Bright Data', 'Prerender.io', 'LogRocket', 'Mem0', 'Scrape.do', 'Permify', 'Hackmamba', 'In Plain English', 'SearchApi', 'CodeRabbit', 'Measure', 'Pieces', 'SitePoint'];
 
 
 export interface ServiceItem {
@@ -59,16 +59,14 @@ export interface WorkItem {
   where: string;
   problem: string;
   work: string;
-  /** Empty shows a visible TODO on the card. */
+  /** Empty hides the Result line on the card. */
   result: string;
-  /** Link to the published piece. Empty shows a visible TODO on the card, unless ghostwritten is set. */
+  /** Link to the published piece. Empty shows no link (or the Ghostwritten label if ghostwritten is set). */
   href: string;
   /** Button label, e.g. "Read the series". */
   cta: string;
   /** Published without a byline. Shows a Ghostwritten label in place of the link. */
   ghostwritten?: boolean;
-  /** Extra notes still to resolve, shown as visible TODOs on the card. */
-  todos?: string[];
   /** Colour band behind the thumbnail. */
   thumbBg: string;
   /** Optional screenshot of the published piece (public/images/work/...). Replaces the mock article. */
@@ -99,7 +97,7 @@ export const WORK: WorkItem[] = [
     href: '',
     ghostwritten: true,
     cta: 'Read the tutorials',
-    todos: ['Add a metric to the result if Decodo approves one.'],
+    // TODO: add a metric to the result if Decodo approves one.
     thumbBg: '#D4FF3A',
   },
   {
@@ -109,7 +107,7 @@ export const WORK: WorkItem[] = [
     problem: 'An AI memory layer needed content that explains long-term memory to developers building agents.',
     work: 'Bylined technical articles on agent memory, Feb to Sep 2026.',
     result: '', // TODO: result for Mem0
-    href: 'https://mem0.ai/author/fimber-elemuwa',
+    href: 'https://mem0.ai/authors/fimber-elemuwa',
     cta: 'Read the articles',
     thumbBg: '#B69CFF',
   },
@@ -202,7 +200,7 @@ export const RECOMMENDATIONS_URL = 'https://www.linkedin.com/in/fimber-elemuwa/d
 
 export const ABOUT_STATS: { to?: number; value: string; suffix?: string; label: string }[] = [
   { to: 5, value: '5', suffix: '+', label: 'Years in SaaS and developer-tool content' },
-  { to: 12, value: '12', label: 'Developer brands served' },
+  { to: 14, value: '14', label: 'Developer brands served' },
   { to: 2, value: '2', label: 'Courses built on AI-assisted work' },
   { value: 'BSc', label: 'Microbiology, University of Port Harcourt' },
 ];

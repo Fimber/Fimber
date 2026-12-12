@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { WorkItem } from '../data/site';
-import Todo from './Todo';
 
 interface WorkCardProps {
   w: WorkItem;
@@ -49,10 +48,8 @@ export default function WorkCard({ w }: WorkCardProps) {
         <dl className="m-0 grid gap-4">
           <Line label="Problem">{w.problem}</Line>
           <Line label="Work">{w.work}</Line>
-          <Line label="Result">{w.result || <Todo>add the result</Todo>}</Line>
+          {w.result && <Line label="Result">{w.result}</Line>}
         </dl>
-
-        {w.todos?.map((t) => <div key={t}><Todo>{t}</Todo></div>)}
 
         <div className="flex flex-wrap justify-end items-center gap-3 mt-auto">
           {w.href ? (
@@ -72,9 +69,7 @@ export default function WorkCard({ w }: WorkCardProps) {
             <span className="inline-flex items-center min-h-11 px-4 rounded-full border border-paper/25 mono text-xs !tracking-[0.08em] text-muted">
               Ghostwritten
             </span>
-          ) : (
-            <Todo>add the link</Todo>
-          )}
+          ) : null}
         </div>
       </div>
     </article>
