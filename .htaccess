@@ -3,7 +3,7 @@
 Options -Indexes
 DirectoryIndex index.html
 
-# Serve /blog and /writing/post-id from their prerendered folders without adding a trailing slash,
+# Serve /blog, /writing and /blog/post-id from their prerendered folders without adding a trailing slash,
 # so the address matches the canonical URLs the pages declare.
 DirectorySlash Off
 
@@ -18,6 +18,11 @@ DirectorySlash Off
   # One address for Google: www.fimberelemuwa.com -> fimberelemuwa.com
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # Blog posts moved from /writing/post-id to /blog/post-id. /writing is now the client articles page.
+  # (Only on the original request, so the internal /writing -> /writing/index.html rewrite below is not redirected.)
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteRule ^writing/(.+?)/?$ /blog/$1 [L,R=301]
 
   # Drop a trailing slash: /blog/ -> /blog
   RewriteCond %{REQUEST_URI} !^/$

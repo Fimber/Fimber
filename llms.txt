@@ -4,14 +4,15 @@
 
 ## Main pages
 
-- [Portfolio home](https://fimberelemuwa.com/): Services, selected work, experience, testimonials, and contact.
+- [Portfolio home](https://fimberelemuwa.com/): Services, selected work with results, testimonials, about, and contact.
+- [Published writing](https://fimberelemuwa.com/writing): Client articles for developer tool companies, grouped by topic.
 - [Technical blog](https://fimberelemuwa.com/blog): Technical articles on B2B SaaS, developer tooling, security, scraping, and content strategy.
 
 ## Articles
 
-- [How to Write Product-Led Content That Engineers Actually Respect](https://fimberelemuwa.com/writing/post-product-led-content): Lead with the problem, prove credibility with working code, introduce the product honestly, and measure activation—not pageviews. A full guide to product-led content engineers trust.
-- [Building Fine-Grained Role Based Access Control (RBAC) in React Apps](https://fimberelemuwa.com/writing/post-rbac-react): Architect permission-based RBAC in React: context checkers, Guard components, protected routes, server middleware, multi-tenant orgs, and tests—with Permify-ready patterns.
-- [How Modern Anti-Bot Systems Work and What Developers Should Know About Web Data Collection](https://fimberelemuwa.com/writing/post-anti-bot-scraping): TLS fingerprinting, JS challenges, behavioral analysis, and the legal landscape (CFAA, hiQ, GDPR)—plus how to build defensible data pipelines without defaulting to aggressive scraping.
+- [How to Write Product-Led Content That Engineers Actually Respect](https://fimberelemuwa.com/blog/post-product-led-content): Lead with the problem, prove credibility with working code, introduce the product honestly, and measure activation—not pageviews. A full guide to product-led content engineers trust.
+- [Building Fine-Grained Role Based Access Control (RBAC) in React Apps](https://fimberelemuwa.com/blog/post-rbac-react): Architect permission-based RBAC in React: context checkers, Guard components, protected routes, server middleware, multi-tenant orgs, and tests—with Permify-ready patterns.
+- [How Modern Anti-Bot Systems Work and What Developers Should Know About Web Data Collection](https://fimberelemuwa.com/blog/post-anti-bot-scraping): TLS fingerprinting, JS challenges, behavioral analysis, and the legal landscape (CFAA, hiQ, GDPR)—plus how to build defensible data pipelines without defaulting to aggressive scraping.
 
 ## External portfolio
 

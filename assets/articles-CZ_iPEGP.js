@@ -6,7 +6,7 @@ tags: [Scraping, Web Data, Security, Playwright, Legal]
 ---
 Web data collection powers competitive intelligence, price monitoring, AI training pipelines, and market research across nearly every SaaS vertical. But the landscape has changed. Cloudflare, Akamai, and Datadome now deploy multi-layered bot detection that goes far beyond checking User-Agent strings. Simple HTTP requests that worked two years ago return 403 responses today.
 
-This guide breaks down how modern anti-bot systems actually detect scrapers, what legal frameworks govern web data collection, and how developers can build data pipelines that are both technically sound and legally defensible. If you publish findings as long-form [developer-focused content](/writing/post-product-led-content), treat compliance and rate limits as part of the story—not footnotes.
+This guide breaks down how modern anti-bot systems actually detect scrapers, what legal frameworks govern web data collection, and how developers can build data pipelines that are both technically sound and legally defensible. If you publish findings as long-form [developer-focused content](/blog/post-product-led-content), treat compliance and rate limits as part of the story—not footnotes.
 
 ## TL;DR
 
@@ -293,7 +293,7 @@ Legal permissibility sets the floor, not the ceiling. Responsible data collectio
 
 Modern anti-bot systems operate across four detection layers: TLS fingerprinting during the handshake, JavaScript challenges after the connection, behavioral analysis during the session, and IP reputation scoring across sessions. Each layer independently classifies traffic, and tripping any one of them can block access.
 
-Before engaging with any of these layers, exhaust alternatives. Official APIs, open datasets, and data licensing agreements carry no detection risk and minimal legal exposure. When direct collection is necessary, use headless browsers with realistic configurations, respect robots.txt and rate limits, and consult legal counsel on your specific collection scope and jurisdiction. Teams documenting scraping stacks for a technical audience should pair this guide with [product-led content principles](/writing/post-product-led-content) so tutorials stay credible under scrutiny.
+Before engaging with any of these layers, exhaust alternatives. Official APIs, open datasets, and data licensing agreements carry no detection risk and minimal legal exposure. When direct collection is necessary, use headless browsers with realistic configurations, respect robots.txt and rate limits, and consult legal counsel on your specific collection scope and jurisdiction. Teams documenting scraping stacks for a technical audience should pair this guide with [product-led content principles](/blog/post-product-led-content) so tutorials stay credible under scrutiny.
 
 The technical capability to collect web data has never been greater. The responsibility to do so thoughtfully has never been more important.
 `,n=`---
@@ -374,7 +374,7 @@ Once the problem is established, the article needs a narrative arc that introduc
 
 ### Stage 1: The Context (Build With Open-Source Defaults)
 
-Show the reader how to solve the problem using standard, well-known tools. If you are writing for a database product, build the example with raw SQL or a popular ORM. If you are writing for an auth platform, start with a hand-rolled JWT implementation—or walk through [fine-grained RBAC in React](/writing/post-rbac-react) before you introduce your SDK.
+Show the reader how to solve the problem using standard, well-known tools. If you are writing for a database product, build the example with raw SQL or a popular ORM. If you are writing for an auth platform, start with a hand-rolled JWT implementation—or walk through [fine-grained RBAC in React](/blog/post-rbac-react) before you introduce your SDK.
 
 This stage accomplishes two things. First, it proves the writer understands the ecosystem the reader works in. Second, it makes the product introduction feel like a natural progression rather than a sales pitch.
 
@@ -603,7 +603,7 @@ Each piece links to the others. Each targets a different search intent. Together
 
 ### Internal Linking Strategy
 
-Link from conceptual content to tutorials, from tutorials to product documentation, and from documentation to API references. Avoid linking from the introduction paragraph of any article (crawlers should focus on the page's primary topic first). Place internal links where they provide genuine navigational value: at the point in the text where a reader might want to go deeper on a subtopic. On this site, that means cross-linking related guides—for example, [RBAC in React](/writing/post-rbac-react) for authorization examples and [modern anti-bot systems](/writing/post-anti-bot-scraping) when the topic touches scraping infrastructure.
+Link from conceptual content to tutorials, from tutorials to product documentation, and from documentation to API references. Avoid linking from the introduction paragraph of any article (crawlers should focus on the page's primary topic first). Place internal links where they provide genuine navigational value: at the point in the text where a reader might want to go deeper on a subtopic. On this site, that means cross-linking related guides—for example, [RBAC in React](/blog/post-rbac-react) for authorization examples and [modern anti-bot systems](/blog/post-anti-bot-scraping) when the topic touches scraping infrastructure.
 
 ## AI Engine Optimization (AEO) for Developer Content
 
@@ -787,7 +787,7 @@ export function matchesPermission(
 
 ### The User Model
 
-Your API should return permissions directly on the user object. Whether you compute them server-side from role assignments, pull them from a policy engine like [Permify](https://permify.co/) or OpenFGA, or hardcode them during development, the frontend always receives a flat array. If you document that integration as [product-led content](/writing/post-product-led-content), lead with the permission model before the vendor SDK.
+Your API should return permissions directly on the user object. Whether you compute them server-side from role assignments, pull them from a policy engine like [Permify](https://permify.co/) or OpenFGA, or hardcode them during development, the frontend always receives a flat array. If you document that integration as [product-led content](/blog/post-product-led-content), lead with the permission model before the vendor SDK.
 
 \`\`\`json
 {
@@ -1425,7 +1425,7 @@ As the number of roles and resources grows, maintaining permission mappings in a
 
 ## Integrating RBAC with Policy Engines (Permify, OpenFGA, Cerbos)
 
-**[Permify](https://permify.co/)** provides a Google Zanzibar-inspired authorization service. You define relationships between resources and subjects, then query the engine to check access. Your frontend still receives a flat permission array, but the computation happens in Permify's engine rather than your API code. For editorial patterns that introduce tools like this without losing developer trust, see [How to Write Product-Led Content That Engineers Actually Respect](/writing/post-product-led-content).
+**[Permify](https://permify.co/)** provides a Google Zanzibar-inspired authorization service. You define relationships between resources and subjects, then query the engine to check access. Your frontend still receives a flat permission array, but the computation happens in Permify's engine rather than your API code. For editorial patterns that introduce tools like this without losing developer trust, see [How to Write Product-Led Content That Engineers Actually Respect](/blog/post-product-led-content).
 
 **OpenFGA** (open-source, originally from Auth0) follows a similar relationship-based model. You define an authorization model, write relationship tuples, and query with check requests.
 
