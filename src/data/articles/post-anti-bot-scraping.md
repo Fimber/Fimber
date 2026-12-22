@@ -1,298 +1,538 @@
 ---
-title: "How Modern Anti-Bot Systems Work and What Developers Should Know About Web Data Collection"
-summary: "TLS fingerprinting, JS challenges, behavioral analysis, and the legal landscape (CFAA, hiQ, GDPR)—plus how to build defensible data pipelines without defaulting to aggressive scraping."
+title: "How Anti-Bot Systems Work: Browser Detection, Anti-Bot Software and APIs Explained"
+summary: "How anti-bot systems detect scrapers and automated browsers, who sells them, what an anti-bot API is, and where the law limits scraping."
 date: 2026-05-10
-tags: [Scraping, Web Data, Security, Playwright, Legal]
+updated: 2026-12-22
+tags: [Scraping, Web Data, Anti-Bot, Bot Detection, Security, Playwright, Legal]
 ---
-Web data collection powers competitive intelligence, price monitoring, AI training pipelines, and market research across nearly every SaaS vertical. But the landscape has changed. Cloudflare, Akamai, and Datadome now deploy multi-layered bot detection that goes far beyond checking User-Agent strings. Simple HTTP requests that worked two years ago return 403 responses today.
+I ran a default Playwright browser on a Linux server and checked what it gave away. It raised four automation flags. Changing the user agent to Windows Chrome removed one of them and created a contradiction. The browser now claimed to be on Windows while drawing graphics with a Linux software renderer.
 
-This guide breaks down how modern anti-bot systems actually detect scrapers, what legal frameworks govern web data collection, and how developers can build data pipelines that are both technically sound and legally defensible. If you publish findings as long-form [developer-focused content](/blog/post-product-led-content), treat compliance and rate limits as part of the story—not footnotes.
+Cloudflare, Akamai and DataDome look for contradictions like that one. They compare many signals, so fixing a single header rarely gets a scraper through.
+
+In this guide I explain what each check looks at and which vendors run them. I then cover US and EU scraping law and walk through a collection pipeline that checks `robots.txt`, spaces out its requests, logs each attempt and stops when a site refuses.
 
 ## TL;DR
 
-- Modern anti-bot firewalls use TLS fingerprinting, JavaScript challenges, behavioral analysis, and device fingerprinting to distinguish real browsers from automated clients.
-- TLS fingerprinting alone can identify your HTTP library before your request even reaches the application layer.
-- JavaScript challenges verify that a real browser engine is executing code, not a headless script faking DOM responses.
-- Behavioral analysis tracks mouse movements, scroll patterns, and timing to flag non-human interaction.
-- On the legal side, the CFAA, the EU's Database Directive, and rulings like hiQ v. LinkedIn define the boundaries of permissible scraping, but terms of service, `robots.txt`, and data protection laws (GDPR, CCPA) add additional constraints.
-- Developers building data pipelines should start with official APIs and structured feeds, fall back to headless browsers with realistic configurations when APIs are unavailable, respect rate limits and robots.txt directives, and consult legal counsel before scraping at scale.
-- Managed scraping services abstract away much of the infrastructure complexity but do not absolve you of legal responsibility.
+- Anti-bot systems check your IP address and TLS handshake when you connect, your browser when the page loads, and your behavior during the session.
+- TLS and HTTP/2 fingerprinting can identify your HTTP library from the way it opens a connection, whatever its headers claim.
+- JavaScript challenges test whether a real browser engine is running the code.
+- Behavioral analysis flags mouse movement, scrolling and timing that no person would produce.
+- In the Ninth Circuit, scraping public pages is unlikely to violate the CFAA, but contract, data protection (GDPR, CCPA) and copyright law still apply. Bypassing an anti-bot system can also bring a US claim under DMCA Section 1201.
+- I recommend starting with official APIs and open datasets. Use a headless browser when neither has the data, and talk to a lawyer before you scrape at scale.
+- A managed scraping service runs the browsers and proxies for you. You are still legally responsible for the data you collect.
+- Contradictions give automated browsers away. A stealth plugin can patch each property and still leave a user agent, GPU, timezone and IP location that disagree.
+- "Anti-bot API" means two products. Site owners call detection APIs to score traffic, and collectors call scraping APIs to get past that scoring.
 
-## How TLS Fingerprinting Detects Scrapers Before the First Request
+## What is an anti-bot system?
 
-Most developers assume bot detection begins after the HTTP request arrives at the server. In practice, detection starts during the TLS handshake, before a single byte of HTML is exchanged.
+An anti-bot system sits in front of a website, app or API and decides whether each request comes from a person or a program. It allows the request, slows it down, serves a challenge such as a CAPTCHA, or blocks it.
 
-When your client initiates an HTTPS connection, it sends a Client Hello message containing a specific arrangement of supported cipher suites, TLS extensions, elliptic curves, and signature algorithms. The JA3 fingerprinting method, developed by Salesforce's threat research team, hashes these parameters into a compact string that uniquely identifies the client software.
+Site owners use anti-bot systems to stop credential stuffing, fake signups, inventory hoarding, ad fraud and scraping. Most systems check the TLS handshake, the browser, behavior on the page and the IP address's reputation.
 
-Every HTTP library has a distinctive fingerprint. Chrome 120 on Windows produces a different JA3 hash than Node.js with Axios, Python's `requests` library, or Go's `net/http`. The fingerprints differ because each runtime compiles against different TLS implementations (BoringSSL for Chrome, OpenSSL for most server-side libraries) with different default cipher orderings.
+The system sees your IP address and TLS handshake as soon as you connect. A JavaScript challenge comes with the first page load, if you get one. Behavior and request volume build up over the session.
 
-Here is what detection looks like from the firewall's perspective:
+![Diagram of when anti-bot checks run. On connection: IP reputation and TLS fingerprint. On first page load: JavaScript challenge, which sets a clearance cookie when passed. During the session: behavior and request rate. A bad signal at any stage can lead to a slowdown, CAPTCHA or block.](/images/blog/anti-bot-detection-layers.svg)
+
+## How TLS fingerprinting detects scrapers before the first request
+
+Bot detection starts during the TLS handshake, before your client has sent an HTTP request.
+
+When your client opens an HTTPS connection, it sends a Client Hello message listing the cipher suites, TLS extensions, elliptic curves and signature algorithms it supports. Different clients send different lists, so the message works as a fingerprint of the software that sent it.
+
+[JA3](https://github.com/salesforce/ja3), published by Salesforce researchers in 2017, was the first widely used fingerprint format. It joins five Client Hello fields into a string and hashes it with MD5. JA3 depends on the order of the extensions, and in early 2023 Chrome [began shuffling that order](https://www.fastly.com/blog/a-first-look-at-chromes-tls-clienthello-permutation-in-the-wild) on every connection. The same browser now produces a different JA3 hash each time. Salesforce has archived the project.
+
+[JA4](https://github.com/FoxIO-LLC/ja4), from FoxIO, fixes this by sorting the extensions before hashing them. Cloudflare [uses JA4 in its Bot Management product](https://blog.cloudflare.com/ja4-signals/).
+
+HTTP libraries stand out under either method. Python's `requests`, Node.js and Go's `net/http` use different TLS implementations from Chrome's BoringSSL, with different defaults.
+
+Simplified, the firewall sees this:
 
 ```
 Incoming request:
-  User-Agent header:  "Chrome/120.0.0.0"
-  JA3 fingerprint:    "771,52393-52392-49200-49199..."  ← matches Node.js/OpenSSL
+  User-Agent header:  Chrome on Windows
+  TLS fingerprint:    matches Node.js / OpenSSL
 
-Verdict: MISMATCH → 403 Forbidden
+Verdict: MISMATCH → challenge or 403 Forbidden
 ```
 
-The User-Agent claims Chrome, but the TLS handshake reveals a server-side runtime. Cloudflare flags this inconsistency and blocks the request before it ever reaches the origin server.
+The User-Agent claims Chrome, but the TLS handshake points to a server-side runtime. The firewall can challenge or block that request before it reaches the origin server.
 
-### Why Header Spoofing Alone Fails
+### HTTP/2 fingerprinting
 
-Setting realistic headers was sufficient against first-generation bot detection. Against TLS fingerprinting, headers are irrelevant because the firewall has already classified your client by the time headers are parsed. You could send pixel-perfect Chrome headers from a Python script, and the request would still be blocked based on the handshake alone.
+A client also identifies itself when it opens an HTTP/2 connection. It sends its settings, a flow-control window size and, in some clients, stream priorities. Its code also fixes the order of the `:method`, `:authority`, `:scheme` and `:path` pseudo-headers. Akamai researchers [proposed combining these four signals into a fingerprint](https://www.blackhat.com/docs/eu-17/materials/eu-17-Shuster-Passive-Fingerprinting-Of-HTTP2-Clients.pdf) in 2017.
 
-This is why tools like `curl-impersonate` exist. They compile against the same TLS libraries (BoringSSL) with the same cipher configurations that real browsers use, producing browser-identical JA3 fingerprints. The tradeoff: these tools require custom builds and careful maintenance as browser TLS configurations evolve with each release.
+The HTTP/2 fingerprint has to agree with the TLS one. A client that copies Chrome's TLS handshake but sends a Go library's HTTP/2 settings has contradicted itself.
 
-## JavaScript Challenge Verification
+### Why header spoofing alone fails
 
-TLS fingerprinting is the first layer. JavaScript challenges form the second.
+Realistic headers were enough to pass first-generation bot detection. They don't change the TLS fingerprint, which the firewall reads first. The firewall can block a Python script with perfect Chrome headers because its handshake says Python.
 
-When Cloudflare or Datadome suspects automated traffic, they serve an interstitial page containing JavaScript that must execute in a real browser environment before the actual content loads. These challenges perform several checks:
+`curl-impersonate` gets around this by using the same TLS libraries as real browsers, with the same cipher configuration and HTTP/2 settings, so its fingerprints match a real browser's. The cost is maintenance. Its custom build has to change whenever a browser release changes its TLS configuration.
 
-**DOM environment verification.** The script checks for browser APIs that headless automation tools either lack or implement incorrectly. Properties like `navigator.webdriver` (set to `true` in Selenium and Puppeteer by default), `navigator.plugins` (empty in headless Chrome), and `window.chrome` (absent in non-Chrome environments) all serve as signals.
+## JavaScript challenges
 
-**Canvas and WebGL fingerprinting.** The challenge renders invisible graphics using Canvas 2D and WebGL, then hashes the output. Every GPU and driver combination produces slightly different rendering artifacts. A headless browser running on an AWS EC2 instance produces a canvas fingerprint that matches a known cloud GPU, not a consumer laptop.
+TLS fingerprinting looks at the connection. JavaScript challenges look at the browser itself.
 
-**Computation timing.** The script measures how long specific operations take. A real browser on consumer hardware completes certain computations within a predictable time range. A high-performance server completes the same operations orders of magnitude faster, revealing that the "browser" is running on datacenter infrastructure.
+When Cloudflare or DataDome suspects automated traffic, it serves an interstitial page whose JavaScript must run before the content loads. The script makes two main checks.
 
-### How Headless Browsers Handle Challenges
+**Browser properties.** The script looks for browser APIs that automation tools lack or implement incorrectly. Selenium and Puppeteer set `navigator.webdriver` to true by default. The old headless Chrome reported an empty `navigator.plugins` list, and browsers other than Chrome have no `window.chrome`.
 
-Tools like Playwright and Puppeteer can execute JavaScript challenges because they run real Chromium engines. However, default configurations leak dozens of automation signals. The `navigator.webdriver` flag, missing plugin arrays, consistent viewport sizes, and predictable timing patterns all expose headless operation.
+**Canvas and WebGL fingerprinting.** The script draws invisible graphics using Canvas 2D and WebGL, then hashes the output, which varies slightly with the GPU and driver. A browser on a cloud server with no GPU often reports a software renderer such as SwiftShader or llvmpipe, which few consumer laptops do. Chromium is also [phasing out its automatic SwiftShader fallback](https://chromium.googlesource.com/chromium/src/+/main/docs/gpu/swiftshader.md), so some servers will report no WebGL, which also stands out.
 
-Libraries like `puppeteer-extra-plugin-stealth` patch many of these signals by overriding JavaScript properties, injecting fake plugin lists, and randomizing fingerprint values. These patches work against some detection systems and fail against others, depending on how aggressively the target site fingerprints.
+### What anti-bot JavaScript collects
 
-The arms race is continuous. Detection vendors update their challenge scripts to catch new stealth techniques, and stealth libraries update to counter the new checks. Any hardcoded workaround has a shelf life.
+Vendors usually obfuscate the challenge script and serve it from their own domain or from a path on the site that proxies to it. The script gathers the signals above, plus screen size, installed fonts, language settings, timezone and audio processing output, and posts them back to the vendor. If the results pass, the vendor sets a clearance cookie or token that every later request must carry. Cloudflare's [`cf_clearance` cookie](https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/) and the [`aws-waf-token` cookie](https://docs.aws.amazon.com/waf/latest/developerguide/waf-tokens-details.html) from AWS WAF both work this way.
 
-## Behavioral Analysis and Mouse Tracking
+That cookie is why a copied request rarely works for long. Cloudflare's documentation says `cf_clearance` is [bound to the visitor and device](https://developers.cloudflare.com/turnstile/reference/pre-clearance-support/) that earned it, and lasts [30 minutes by default](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/challenge-passage/).
 
-The third detection layer operates after the page loads. Modern anti-bot systems track how users interact with the page, looking for patterns that distinguish human behavior from automation.
+"Antibot" can also mean an anti-spam module for a content management system, such as the [Antibot module for Drupal](https://www.drupal.org/project/antibot). These modules hide or disable a form until JavaScript runs, because most spam bots don't execute JavaScript. They stop form spam but don't fingerprint the browser.
 
-**Mouse movement analysis.** Human mouse paths follow curved, slightly irregular trajectories with natural acceleration and deceleration. Automated scripts that jump the cursor directly to a target element, or move it in perfectly linear paths, trigger behavioral flags.
+### How headless browsers handle challenges
 
-**Scroll patterns.** Humans scroll in variable bursts with inconsistent timing. Automated scroll events tend to fire at uniform intervals with identical pixel offsets.
+Playwright and Puppeteer can execute JavaScript challenges because they run a real Chromium engine. Their default settings still give them away, starting with `navigator.webdriver` and the HeadlessChrome user agent.
 
-**Keystroke dynamics.** When forms are involved, detection systems measure the timing between keystrokes. Human typing produces variable inter-key intervals that follow recognizable distributions. Programmatic input that fills fields instantly, or with perfectly uniform timing, flags as automated.
+`puppeteer-extra-plugin-stealth` patches many of these signals by overriding JavaScript properties and injecting a fake plugin list. The patches pass some detection systems and fail others.
 
-**Session telemetry.** Some systems (Datadome in particular) aggregate behavioral signals across multiple page loads within a session. Even if a single page load appears human, patterns across dozens of requests (identical timing, no mouse events, no scroll activity) accumulate into a bot classification.
+Hardcoded workarounds stop working. Vendors update their scripts to catch new stealth techniques, and the stealth libraries have to catch up.
 
-This layer explains why simple HTTP request libraries fail at scale even when TLS and JavaScript challenges are handled. Without realistic behavioral simulation, the session eventually gets flagged.
+## How anti-bot systems detect automated browsers
 
-## IP Reputation and Rate Limiting
+A real browser produces a real TLS fingerprint and can run JavaScript challenges. Anti-bot systems can still tell that software is driving it by looking in three places.
 
-Beyond client-side detection, anti-bot systems maintain IP reputation databases that classify addresses by risk level.
+**The browser itself.** Headless Chrome still puts "HeadlessChrome" in its user agent unless you override it. Other giveaways have shrunk, because Chrome's [current headless mode](https://developer.chrome.com/docs/chromium/headless) shares its code with the regular browser. The old implementation ships separately as `chrome-headless-shell`. Automation flags like `navigator.webdriver` show in both unless something removes them.
 
-**Datacenter IP ranges** from AWS, GCP, Azure, and other cloud providers are flagged by default. Most anti-bot vendors maintain blocklists of known datacenter ASNs. Requests originating from these ranges face heightened scrutiny or outright blocking, regardless of how realistic the client appears.
+**The automation connection.** Playwright and Puppeteer drive Chromium over the Chrome DevTools Protocol. Detection scripts look for side effects of that connection inside the page, so they can flag a browser even when every property it reports looks normal. DataDome has [documented one such technique](https://datadome.co/threat-research/how-new-headless-chrome-the-cdp-signal-are-impacting-bot-detection/), and Chrome [patched the best-known version](https://datadome.co/threat-research/how-browser-vendors-are-quietly-making-automation-harder-to-detect/) in 2025. Expect others.
 
-**Residential IP proxies** use IP addresses assigned to consumer ISPs, making requests appear to originate from regular households. Proxy providers maintain pools of residential IPs, often sourced through SDK integrations in consumer applications (with varying degrees of user consent transparency). Residential IPs face less initial suspicion, but anti-bot systems track usage patterns across their pools and can flag addresses that show suspicious request volumes.
+**Consistency.** A user agent that says Windows contradicts a WebGL renderer that says llvmpipe, a software renderer common on Linux servers. A US English locale contradicts a timezone set to UTC and an IP address in a Frankfurt datacenter. Patching each value is easy. Making them all agree is harder.
 
-**Rate limiting** operates alongside reputation scoring. Even legitimate-looking requests get blocked if they arrive at a volume that no human browsing session would produce. Cloudflare's Bot Management documentation describes rate limiting as a secondary signal that compounds other risk factors rather than functioning as a standalone detection mechanism.
+### Check what your browser reveals
 
-## The Legal Landscape for Web Data Collection
-
-Technical capability does not equal legal permission. Before building any scraping pipeline, developers need to understand the legal frameworks that govern automated data collection.
-
-### Key Legal Precedents
-
-**hiQ Labs v. LinkedIn (2022).** The Ninth Circuit ruled that scraping publicly accessible data does not violate the Computer Fraud and Abuse Act (CFAA). LinkedIn could not invoke the CFAA to block hiQ from collecting public profile data. However, the ruling is narrow: it applies to publicly available information and does not override other legal claims like breach of contract (terms of service violations) or state privacy laws.
-
-**Van Buren v. United States (2021).** The Supreme Court narrowed the CFAA's "exceeds authorized access" provision, ruling it applies only to accessing information on a system a person is not authorized to access at all, not to accessing information for an unauthorized purpose on a system they are otherwise permitted to use. This clarified that the CFAA targets gate-based access violations, not purpose-based ones.
-
-**Ryanair v. PR Aviation (EU, 2015).** The Court of Justice of the EU ruled that the database right under the EU Database Directive does not apply to databases that do not qualify for copyright protection. However, this case also confirmed that contractual restrictions (terms of service) can restrict scraping even when database rights do not apply.
-
-### Practical Legal Constraints
-
-**Terms of service.** Most websites prohibit automated data collection in their ToS. While ToS enforcement varies by jurisdiction, violating them can expose you to breach of contract claims and undermine the "authorization" argument under the CFAA.
-
-**robots.txt.** Although not legally binding in most jurisdictions, `robots.txt` signals the site operator's intent regarding automated access. Ignoring it weakens your legal position if disputes arise and may be considered evidence of bad faith.
-
-**Data protection regulations.** If the scraped data contains personal information, GDPR (EU), CCPA (California), LGPD (Brazil), and similar regulations impose obligations around collection, storage, and processing. Scraping public profiles at scale can still violate data protection laws if you lack a valid legal basis for processing that personal data.
-
-**Copyright.** The scraped content itself may be protected by copyright. Collecting factual data points (prices, product specs) carries different legal risk than reproducing articles, images, or creative content.
-
-### The Bottom Line on Legality
-
-No single court ruling gives blanket permission to scrape. The legality depends on what you scrape (public vs. authenticated data), how you scrape (respecting robots.txt and rate limits vs. aggressive circumvention), what data you collect (factual data vs. personal information vs. copyrighted content), and what jurisdiction governs the dispute. Consulting a lawyer before building production scraping infrastructure is not optional caution. It is risk management.
-
-## Building Data Pipelines: From APIs to Managed Services
-
-With the technical and legal context established, here is how developers should evaluate their options for web data collection, ordered from lowest risk to highest.
-
-### Option 1: Official APIs and Data Feeds
-
-Always check whether the target provides a public API, a data feed, or a partner data program before writing a single line of scraping code. APIs offer structured data, documented rate limits, and explicit authorization. Many platforms that block scraping aggressively (LinkedIn, Amazon, Google) offer data access through official channels, often with commercial licensing.
-
-If an API exists but lacks the specific data you need, contact the provider's partnerships or data licensing team. Many companies will negotiate custom data access agreements that give you what you need without the legal and engineering overhead of scraping.
-
-### Option 2: Headless Browser Automation
-
-When no API exists, headless browsers (Playwright, Puppeteer, Selenium) are the standard approach. They execute JavaScript, render pages, handle cookie flows, and produce realistic browser fingerprints when configured correctly.
-
-Key configuration considerations for responsible automation:
+This is the function I used for the test at the start of this guide. It reads those values and flags the common giveaways. Run it inside a web page.
 
 ```javascript
-// Playwright example with realistic configuration
+function checkBrowserSignals() {
+  const gl = document.createElement('canvas').getContext('webgl');
+  const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = !gl ? 'no WebGL'
+    : dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'hidden';
+
+  const ua = navigator.userAgent;
+  const uaPlatform = /Windows/.test(ua) ? 'Windows'
+    : /CrOS/.test(ua) ? 'Chrome OS'
+    : /Android/.test(ua) ? 'Android'
+    : /Mac OS X/.test(ua) ? 'macOS'
+    : /Linux/.test(ua) ? 'Linux' : 'unknown';
+  const hintPlatform = navigator.userAgentData?.platform || 'not exposed';
+
+  const report = {
+    webdriver: navigator.webdriver,
+    userAgent: ua,
+    platformFromUserAgent: uaPlatform,
+    platformFromClientHints: hintPlatform,
+    webglRenderer: renderer,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    languages: navigator.languages.join(', '),
+    plugins: navigator.plugins.length,
+  };
+
+  const flags = [];
+  if (report.webdriver) flags.push('navigator.webdriver is true');
+  if (/HeadlessChrome/.test(ua)) flags.push('user agent says HeadlessChrome');
+  if (!gl) flags.push('WebGL is unavailable');
+  if (/SwiftShader|llvmpipe/i.test(renderer)) flags.push('software WebGL renderer');
+  if (hintPlatform !== 'not exposed' && hintPlatform !== uaPlatform)
+    flags.push('user agent and client hints disagree on platform');
+  if (report.plugins === 0) flags.push('no plugins');
+
+  return { report, flags };
+}
+```
+
+To check a browser by hand, paste the function into the DevTools console, then run `checkBrowserSignals()`.
+
+To check a Playwright browser, run `npm install playwright` and `npx playwright install chromium`. Save this as `check.mjs` with the function pasted at the bottom, then run `node check.mjs`:
+
+```javascript
 import { chromium } from 'playwright';
 
-async function collectData(url) {
-  const browser = await chromium.launch({
-    headless: true,
-    args: [
-      '--disable-blink-features=AutomationControlled',
-    ],
-  });
+const browser = await chromium.launch();
+const page = await browser.newPage();
+await page.goto('https://example.com');
 
-  const context = await browser.newContext({
-    viewport: { width: 1920, height: 1080 },
-    userAgent:
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    locale: 'en-US',
-    timezoneId: 'America/New_York',
-  });
+const { report, flags } = await page.evaluate(checkBrowserSignals);
+console.table(report);
+console.log(flags);
 
-  const page = await context.newPage();
-
-  // Respect robots.txt programmatically
-  const robotsTxt = await page.goto(`${new URL(url).origin}/robots.txt`);
-  // Parse and check rules before proceeding
-
-  await page.goto(url, { waitUntil: 'networkidle' });
-
-  // Add human-realistic delays between actions
-  await page.waitForTimeout(2000 + Math.random() * 3000);
-
-  const data = await page.evaluate(() => {
-    // Extract structured data from the page
-    return {
-      title: document.title,
-      // ... your selectors
-    };
-  });
-
-  await browser.close();
-  return data;
-}
+await browser.close();
 ```
 
-**Rate limiting in your client** is non-negotiable. Even if the target site does not explicitly rate-limit you, sending hundreds of concurrent requests from automated browsers is both ethically questionable and practically counterproductive (it triggers detection faster).
+I ran it in December 2026 with Playwright 1.63 and Chromium 158, on a Linux server with no GPU. It flagged the following:
+
+| Setup | What the script flagged |
+| --- | --- |
+| Playwright default (`chrome-headless-shell`) | `navigator.webdriver`, HeadlessChrome user agent, software renderer (llvmpipe), no plugins |
+| Current headless mode (`channel: 'chromium'`) | `navigator.webdriver`, HeadlessChrome user agent, software renderer (llvmpipe) |
+| Default with a Windows Chrome user agent | `navigator.webdriver`, software renderer (llvmpipe), no plugins |
+
+Changing the user agent removed one flag and left three. My script doesn't check for the contradiction that created between a Windows user agent and a Linux software renderer.
+
+Compare the timezone and languages with your proxy's location yourself, since a script inside the page can't see which IP the site sees. My script also skips the DevTools Protocol side effects, so a site can still flag a browser that passes here.
+
+### Stealth plugins, anti-detect browsers and hosted browsers
+
+Three kinds of tool try to hide automation.
+
+| Tool type | What it changes | Where it falls short |
+| --- | --- | --- |
+| Stealth plugins (for example `puppeteer-extra-plugin-stealth`) | Patches JavaScript properties inside a normal automated browser | Sites can detect the patches, which do nothing about the IP or the automation connection |
+| Anti-detect browsers (for example Multilogin or GoLogin) | Gives each profile its own consistent fingerprint, often with a built-in proxy per profile | Built for managing many accounts, with limited support for scraping at scale |
+| Hosted browser platforms (for example Browserless or Kernel) | Runs real browsers on the vendor's infrastructure, usually with proxies and challenge handling built in | You pay per session, minute or GB, and you depend on the vendor keeping up with detection changes |
+
+Common names in each category:
+
+- **Stealth plugins and patched browsers:** `playwright-stealth`, `puppeteer-extra-plugin-stealth`, `undetected-chromedriver` and [Camoufox](https://github.com/daijro/camoufox), a patched Firefox build. Check release dates first. `puppeteer-extra-plugin-stealth` last shipped in March 2023 and `undetected-chromedriver` in February 2024, [according to ScrapingBee](https://www.scrapingbee.com/blog/how-to-scrape-with-camoufox-to-bypass-antibot-technology/).
+- **Anti-detect browsers:** Multilogin, GoLogin and Dolphin Anty ([compared by Decodo](https://decodo.com/best/antidetect-browsers)), plus AdsPower and Kameleo ([compared by Bright Data](https://brightdata.com/blog/proxy-101/best-antidetect-browsers)).
+- **Hosted browser platforms:** Browserbase, Browserless, Kernel and Bright Data's Browser API ([compared by Bright Data](https://brightdata.com/blog/ai/browserbase-alternatives), which ranks its own product first).
+
+I write for Decodo and Bright Data, so read those comparisons with that in mind.
+
+I've also ranked [JavaScript headless browsers](https://scrape.do/blog/javascript-headless-browser/) and [Python headless browsers](https://scrape.do/blog/python-headless-browser/) for Scrape.do, and covered hosted setups in [Advanced Web Scraping with Cloud Browsers](https://scrape.do/blog/cloud-web-scraping/).
+
+None of these tools changes your legal position. A browser that passes every check still has to respect the site's terms and data protection law.
+
+## Behavioral analysis and mouse tracking
+
+Behavioral checks run from page load to the end of the session. DataDome says its models watch [both how a visitor uses the device and how they move through the site](https://datadome.co/bot-management-protection/multi-layered-machine-learning-a-new-requirement-for-sophisticated-bot-protection/).
+
+**Mouse movement.** People move a mouse in irregular curves at varying speed. A script that jumps the cursor straight to a button, or moves it in a perfect line, looks automated. Smoother fakes can fail too. In [a 2020 study](https://arxiv.org/abs/2005.00890), researchers identified realistic synthetic mouse paths with 93% average accuracy from a single movement.
+
+**Scrolling.** People [scroll at varying speeds](https://datadome.co/guides/bot-protection/anti-bot-solution/). Simple scripts tend to scroll the same number of pixels at the same interval.
+
+**Typing.** The time between keystrokes varies when a person types. [A 2013 study](https://www.eecis.udel.edu/~hnw/paper/comnet13.pdf) compared more than 1,000 blog users with bots and found that the bots typed faster, with pauses clustered around fixed values. Bots that filled the form directly produced no keyboard or mouse data.
+
+**Session history.** Some systems, DataDome in particular, combine these signals across page loads. One page view can look human while dozens of them, with identical timing and no mouse or scroll events, do not.
+
+An HTTP library with a perfect TLS fingerprint can still fail here, because it produces no mouse or scroll events.
+
+## IP reputation and rate limiting
+
+Anti-bot systems also score each request's IP address.
+
+**Datacenter IPs.** Vendors keep lists of address ranges owned by cloud and hosting providers. AWS WAF offers [a ready-made rule that blocks them](https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-ip-rep.html), because they are less likely to carry traffic from real users. AWS leaves its own addresses off that list. A site using such a rule blocks the request however realistic the browser looks.
+
+**Residential IPs.** These addresses belong to consumer internet providers, so the request appears to come from a home. Some proxy networks get them through SDKs inside consumer apps, and the device owner may not know. In January 2026 Google [disrupted IPIDEA](https://thehackernews.com/2026/01/google-disrupts-ipidea-one-of-worlds.html), a residential proxy network that enrolled devices through SDKs, preinstalled malware and trojanized apps. Residential IPs attract less suspicion than datacenter ones, but Cloudflare has [a model that detects residential proxy traffic without blocking the IP address](https://blog.cloudflare.com/residential-proxy-bot-detection-using-machine-learning/), so real users on the same address can still get through.
+
+**Request volume.** DataDome calls request speed [the most obvious sign of a scraper](https://datadome.co/threats/detect-web-scraping-attacks/), and also looks at which pages a session visits and in what order. A slow request rate won't save a scraper with a bad fingerprint.
+
+## How anti-bot systems treat AI crawlers and agents
+
+Some vendors now give AI traffic its own rules. Cloudflare [splits it into three groups](https://developers.cloudflare.com/changelog/post/2026-07-01-ai-traffic-options/). Search bots index content to answer questions later, Agent bots act for a person in real time, and Training bots collect content for models. Site owners on every plan can set a separate rule for each. Since September 2026, disallowing AI training has been [part of Cloudflare's recommended setup for new ad-supported domains](https://blog.cloudflare.com/accountable-mixed-use-ai-crawlers).
+
+Bots can also prove who they are. With [Web Bot Auth](https://blog.cloudflare.com/signed-agents/), a bot signs its HTTP requests and Cloudflare checks the signature, so a site owner can recognize the bot without trusting its user agent. The site owner still decides whether to let it in.
+
+If you collect training data or run an agent, some sites will refuse you because of what the traffic is for, however well you configure your browser.
+
+## Anti-bot software: the main vendors
+
+Each vendor leaves traces that identify its system.
+
+| Vendor | Product | What you'll notice on a protected site |
+| --- | --- | --- |
+| Cloudflare | Bot Management, Turnstile | A "Just a moment..." interstitial, a `cf_clearance` cookie, or a Turnstile widget in place of a CAPTCHA |
+| Akamai | Bot Manager | `_abck` and `bm_sz` cookies, and a sensor data POST early in the page load |
+| DataDome | DataDome Bot Protect | A `datadome` cookie, and its own CAPTCHA or slider challenge when traffic looks automated |
+| HUMAN Security (merged with PerimeterX in 2022) | Bot Defender | A "Press & Hold" challenge |
+| Imperva (Thales) | Advanced Bot Protection, formerly Incapsula | `visid_incap` and `incap_ses` cookies |
+| Kasada | Kasada | `x-kpsdk` headers on protected requests |
+| Amazon Web Services | AWS WAF Bot Control | An `aws-waf-token` cookie |
+
+If you run a site and are choosing one, I'd test it against your real traffic. False positives cost you customers, and a vendor's block rate on its own demo tells you little about yours.
+
+I found a public source for most of the signs in the table. Cloudflare lists `cf_clearance` among its [challenge cookies](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/). Akamai lists `_abck` and `bm_sz` in [its own site's cookie notice](https://www.akamai.com/legal/privacy-and-policies/manage-cookie-preferences). DataDome documents the [`datadome` cookie](https://docs.datadome.co/docs/cookie-session-storage), HUMAN documents the [press and hold challenge](https://docs.humansecurity.com/applications/human-challenge), and AWS documents the [`aws-waf-token` cookie](https://docs.aws.amazon.com/waf/latest/developerguide/waf-tokens-details.html). I couldn't find official Imperva or Kasada pages that list their cookie and header names. The Imperva cookies show up in [responses posted on Imperva's own community forum](https://community-cybersec.thalesgroup.com/discussion/secure-flag-to-cookies-1), and scraping guides such as [Decodo's](https://decodo.com/blog/kasada-bypass) describe the Kasada headers. HUMAN and PerimeterX [merged in July 2022](https://www.humansecurity.com/learn/blog/human-security-and-perimeterx-a-merger-of-two-great-companies), and Thales [completed its acquisition of Imperva](https://www.thalesgroup.com/en/news-centre/press-releases/thales-completes-acquisition-imperva-creating-global-leader) in December 2023.
+
+## Anti-bot APIs: two opposite products
+
+"Anti-bot API" can mean a product that detects bots or one that gets past the detection.
+
+**Detection APIs** are for site owners. Your server sends the vendor details about a request, such as the IP, headers and the token from a client-side challenge, and gets back a verdict or a risk score. With Cloudflare Turnstile, the widget runs in the browser and your backend confirms the result with a [server-side Siteverify call](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) before trusting the form submission.
+
+**Scraping APIs** are for collectors. You send a URL, and the provider fetches it through its own proxies and browsers and returns the HTML or parsed data. A good one matches the TLS fingerprint of a real browser, renders JavaScript, uses residential or mobile IPs, handles CAPTCHAs and retries blocked requests.
+
+I've written for several scraping API providers, including Bright Data, Decodo and Scrape.do ([see my published work](/writing)), so I'm giving you a checklist instead of a ranking. Before you commit to one:
+
+- **Test it on your own targets.** Advertised success rates average easy and hard sites together. Run a few hundred requests against the pages you need.
+- **Check what a failed request costs.** Some providers bill only successful responses. Others bill every attempt.
+- **Check what rendering costs.** JavaScript rendering and premium proxies often use more credits per request than a plain fetch.
+- **Ask about sessions.** If you need to log in or page through results, you need sticky sessions that keep the same IP and cookies.
+- **Ask how it sources residential IPs.** I'd skip a provider that won't answer.
+- **Ask about compliance.** Find out whether it respects `robots.txt` by default and lets you set rate limits.
+- **Ask where it processes and stores data.** This matters if GDPR or CCPA covers what you collect.
+
+## What the law says about web scraping
+
+Being able to scrape a site doesn't mean the law allows it. These are the US and EU rules I'd check first. I'm not a lawyer, and this section isn't legal advice.
+
+### Three rulings to know
+
+**hiQ Labs v. LinkedIn (2022).** The Ninth Circuit upheld a preliminary injunction for hiQ, finding that scraping publicly accessible profiles [likely did not violate the CFAA](https://www.zwillgen.com/alternative-data/hiq-v-linkedin-wrapped-up-web-scraping-lessons-learned/). hiQ still lost the case. In November 2022 the district court ruled that it had breached LinkedIn's user agreement, and in December hiQ accepted [a $500,000 judgment and a permanent injunction](https://newmedialaw.proskauer.com/2022/12/08/hiq-and-linkedin-reach-proposed-settlement-in-landmark-scraping-case/) against scraping LinkedIn in violation of its terms. The Ninth Circuit ruling covered public pages. In the settlement, hiQ also accepted that LinkedIn could establish CFAA liability for its use of fake accounts on password-protected pages.
+
+**Van Buren v. United States (2021).** The Supreme Court [narrowed the CFAA's "exceeds authorized access" provision](https://www.law.cornell.edu/supremecourt/text/19-783). It covers someone who may use a computer but takes information from files, folders or databases that are off limits to them. It does not cover someone who misuses information they were allowed to access.
+
+**Ryanair v. PR Aviation (EU, 2015).** The EU Database Directive protects databases through copyright and, separately, through a "sui generis" right based on substantial investment. The Court of Justice of the EU ruled that the Directive [does not apply to a database that has neither](https://www.pinsentmasons.com/out-law/news/website-operators-can-prohibit-screen-scraping-of-unprotected-data-via-terms-and-conditions-says-eu-court-in-ryanair-case). The Directive's limits on what contracts can forbid don't apply either, so the owner of an unprotected database can restrict scraping through its terms of service, subject to national law.
+
+### Bypassing anti-bot systems and DMCA Section 1201
+
+Section 1201 of the US Digital Millennium Copyright Act prohibits circumventing a technical measure that controls access to copyrighted work. Two cases against the scraping company SerpApi tested whether that covers anti-bot systems, with different results.
+
+**Reddit v. SerpApi.** On July 31, 2026, a federal court in New York [let Reddit's main circumvention claims proceed](https://www.loeb.com/en/insights/publications/2026/08/reddit-v-serpapi-llc) against SerpApi and its co-defendant Perplexity. The court accepted that SearchGuard, the JavaScript and CAPTCHA system protecting Google's search results, can count as an access control even though people can read the same pages freely. This was a ruling on motions to dismiss, so nobody has been found liable.
+
+**Google v. SerpApi.** A federal court in California dismissed Google's claims in July and again in November 2026, mainly because Google [had not shown that copyright owners authorized it](https://news.bloomberglaw.com/ip-law/google-drops-scraping-case-against-serpapi-despite-recent-filing) to control access to their work. Google filed a third version on December 10 and [dropped the case on December 17](https://searchengineland.com/google-drops-lawsuit-against-serpapi-504645). It dropped the remaining claims without prejudice, so it can bring those again. The July ruling had already permanently removed the claims over results with no copyrighted content.
+
+US courts have not settled the question, and the risk grows when copyrighted content sits behind the system you bypass. Reddit also sued Perplexity, which it accuses of obtaining the data through SerpApi, so buying the data from a scraping API may not keep you out of a dispute.
+
+### Other legal limits
+
+**Terms of service.** Read the target's terms first, because many prohibit automated access. Enforcement varies by jurisdiction, but breach of contract is the claim hiQ lost on.
+
+**`robots.txt`.** The file isn't legally binding in most jurisdictions, but it tells you what the site operator wants. Ignoring it can count as evidence of bad faith in a dispute.
+
+**Data protection.** Laws such as GDPR (EU), CCPA (California) and LGPD (Brazil) control how you collect, store and process personal information. Under GDPR you need a legal basis to process it, even when the profile is public.
+
+**Copyright.** Collecting facts such as prices and product specs carries less risk than copying articles or images.
+
+### What decides whether a scrape is legal
+
+No court ruling gives blanket permission to scrape. The answer depends on whether the data is public, whether you bypassed an access control to get it, whether it includes personal or copyrighted material, and which jurisdiction applies. Talk to a lawyer before you build production scraping infrastructure.
+
+## Four ways to collect web data
+
+I'd try these in order. Options 1 and 2 carry the least legal risk. Options 3 and 4 carry similar risk and differ mainly in who runs the infrastructure.
+
+### Option 1: Official APIs and data feeds
+
+Check for a public API, data feed or partner program before you write any scraping code. An API gives you structured data, documented rate limits and explicit permission. LinkedIn, Amazon and Google block scraping aggressively but offer data through official channels.
+
+If the API lacks the data you need, ask the provider's partnerships or data licensing team about a custom agreement.
+
+### Option 2: Open datasets
+
+Check whether someone has already collected the data. Common Crawl publishes petabytes of web crawl data, and government agencies and universities publish datasets of their own.
+
+You won't meet any bot detection, but check the license before you use the data commercially. It will be older than a live scrape, which matters more for price monitoring than for model training or historical research.
+
+### Option 3: Headless browser automation
+
+If neither has what you need, use a headless browser such as Playwright, Puppeteer or Selenium. For full setup walkthroughs, see my Scrape.do guides to [web scraping with Playwright](https://scrape.do/blog/web-scraping-with-playwright/) and [Selenium with Python](https://scrape.do/blog/selenium-web-scraping/).
+
+I'd start with a rate limiter. Hundreds of concurrent requests from automated browsers put load on someone else's servers and get you detected faster. This limiter reserves a time slot before it waits, so jobs that start together still go out one at a time. Its `pause` method holds every job when a site asks you to wait:
 
 ```javascript
-// Simple rate limiter
-function rateLimit(fn, minDelayMs) {
-  let lastCall = 0;
-  return async (...args) => {
-    const now = Date.now();
-    const elapsed = now - lastCall;
-    if (elapsed < minDelayMs) {
-      await new Promise((r) => setTimeout(r, minDelayMs - elapsed));
+function createRateLimiter(minDelayMs) {
+  let nextSlot = 0;
+  let pausedUntil = 0;
+
+  async function waitForSlot() {
+    const slot = Math.max(Date.now(), nextSlot);
+    nextSlot = slot + minDelayMs; // reserve the slot before waiting
+    await new Promise((r) => setTimeout(r, slot - Date.now()));
+    // A pause may have started while this job was waiting
+    if (Date.now() < pausedUntil) await waitForSlot();
+  }
+
+  function pause(ms) {
+    pausedUntil = Math.max(pausedUntil, Date.now() + ms);
+    nextSlot = Math.max(nextSlot, pausedUntil);
+  }
+
+  return { waitForSlot, pause };
+}
+
+const limiter = createRateLimiter(5000); // one page every 5 seconds
+```
+
+My collection function checks `robots.txt` and waits for its slot before it loads the page. It identifies itself as `ExampleBot`, the same name it looks up in `robots.txt`. Replace that name and the URL with your own, and use the page at that URL to say what you collect and how to contact you. Install the dependencies with `npm install playwright robots-parser`, then run `npx playwright install chromium` to download the browser.
+
+```javascript
+import { chromium } from 'playwright';
+import robotsParser from 'robots-parser';
+
+const BOT_NAME = 'ExampleBot';
+const USER_AGENT = `Mozilla/5.0 (compatible; ${BOT_NAME}/1.0; +https://example.com/bot)`;
+const robotsCache = new Map();
+const refusedHosts = new Set();
+
+function fetchError(message, { status, retryable = false } = {}) {
+  return Object.assign(new Error(message), { status, retryable });
+}
+
+async function isAllowed(url) {
+  const robotsUrl = new URL('/robots.txt', url).href;
+  if (!robotsCache.has(robotsUrl)) {
+    const res = await fetch(robotsUrl, { headers: { 'User-Agent': USER_AGENT } });
+    // On a 429 or a server error the rules are unknown, so don't crawl yet
+    if (res.status === 429 || res.status >= 500) {
+      throw fetchError(`robots.txt returned ${res.status}`, { status: res.status, retryable: true });
     }
-    lastCall = Date.now();
-    return fn(...args);
-  };
+    // Any other error status means the site has no rules
+    robotsCache.set(robotsUrl, robotsParser(robotsUrl, res.ok ? await res.text() : ''));
+  }
+  return robotsCache.get(robotsUrl).isAllowed(url, BOT_NAME) !== false;
 }
 
-const collectWithLimit = rateLimit(collectData, 5000); // 1 request per 5 seconds
+// Retry-After is either a number of seconds or an HTTP date
+function retryAfterMs(value) {
+  if (!value) return 0;
+  const ms = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
+  return ms > 0 ? ms : 0;
+}
+
+function assertNotRefused(url) {
+  const { host } = new URL(url);
+  if (refusedHosts.has(host)) throw fetchError(`Skipped, ${host} refused an earlier request`);
+}
+
+async function collectPage(url) {
+  assertNotRefused(url);
+  if (!(await isAllowed(url))) throw fetchError('Disallowed by robots.txt');
+
+  const browser = await chromium.launch({ channel: 'chromium' });
+  try {
+    const context = await browser.newContext({ userAgent: USER_AGENT });
+    const page = await context.newPage();
+
+    await limiter.waitForSlot();
+    assertNotRefused(url); // the site may have refused while this job waited
+
+    const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
+    const status = response.status();
+
+    if (status === 401 || status === 403) {
+      refusedHosts.add(new URL(url).host); // stop requesting this site
+      throw fetchError(`Refused with HTTP ${status}`, { status });
+    }
+    if (status === 429 || status >= 500) {
+      limiter.pause(retryAfterMs(response.headers()['retry-after']));
+      throw fetchError(`HTTP ${status}`, { status, retryable: true });
+    }
+    if (status >= 400) throw fetchError(`HTTP ${status}`, { status });
+
+    return { url, status, html: await page.content(), fetchedAt: new Date().toISOString() };
+  } finally {
+    await browser.close();
+  }
+}
 ```
 
-### Option 3: Managed Scraping Services
+After a 401 or 403, the function stops requesting pages from that host for the rest of the run. A 429 or server error with a `Retry-After` header pauses every job for as long as the site asks. The limiter is shared, so if you collect from several sites, create one limiter per site to keep one site's pause from holding up the others.
 
-Services like ScrapingBee, Bright Data, Oxylabs, and Apify handle browser rendering, proxy rotation, and challenge solving as managed infrastructure. You send a URL and receive parsed HTML or JSON.
+Declaring a bot name means strict sites will recognize the traffic as automated, and some will refuse it. In return, a site owner can find the bot in their logs, write a `robots.txt` rule for it, or contact you. If a site refuses, ask for access or look for an API or licensed dataset.
 
-These services reduce engineering complexity significantly. Instead of maintaining headless browser clusters, proxy pools, and fingerprint configurations, you make API calls. The tradeoff: you pay per request, you have limited control over how the service interacts with target sites, and you inherit the legal liability for what data you collect. A managed service abstracts the technical layer; it does not absolve the legal one.
+Some sites serve a block page with a 200 status, which a status check can't catch. Confirm that the content you expect is in the HTML before you store it.
 
-When evaluating managed services, ask:
+### Option 4: Managed scraping services
 
-- **Proxy sourcing transparency.** How does the provider source residential IPs? Ethical providers clearly disclose their sourcing methods. Avoid providers that cannot or will not answer this question.
-- **Compliance tooling.** Does the service respect robots.txt by default? Can you configure rate limits? Does the provider offer compliance documentation?
-- **Data residency.** Where is scraped data processed and stored? If you are collecting data subject to GDPR or CCPA, the provider's infrastructure location matters.
+ScrapingBee, Bright Data, Oxylabs and Apify run the browsers, rotate the proxies and handle the challenges. You send a URL and get back HTML or JSON.
 
-### Option 4: Structured Data and Open Datasets
+You pay per request and have less control over how the service treats the target site. The legal responsibility for the data stays with you. Use my checklist in the [anti-bot APIs section](#anti-bot-apis-two-opposite-products) to compare providers.
 
-Before investing in custom scraping infrastructure, check whether the data you need already exists in structured form. Common Crawl provides petabytes of web crawl data. Government agencies publish datasets through open data portals. Academic institutions maintain research datasets. Industry associations aggregate market data.
+## Running the collection as a pipeline
 
-These sources offer clean, structured data with clear licensing terms and no bot detection to contend with. The data may be less current than a live scrape, but for many use cases (training data, market analysis, historical research) freshness is less critical than coverage and legality.
+To collect more than a few pages, I'd use a queue to control concurrency and retries.
 
-## Architecting Resilient Data Collection Pipelines
+### Request queue with retry logic
 
-For teams that have evaluated their options and determined that direct web collection is the right approach, pipeline architecture matters as much as individual request configuration.
-
-### Request Queue with Retry Logic
+This queue runs two jobs at a time and calls `collectPage` from [Option 3](#option-3-headless-browser-automation), so every attempt goes through the `robots.txt` check and rate limiter. It retries network errors, 429s and server errors, and writes one line per attempt to `crawl-log.jsonl`.
 
 ```javascript
-// Simplified job queue pattern
+import { appendFile } from 'node:fs/promises';
+
+function logAttempt(entry) {
+  const line = JSON.stringify({ time: new Date().toISOString(), ...entry });
+  return appendFile('crawl-log.jsonl', line + '\n');
+}
+
 class ScrapeQueue {
-  constructor({ concurrency = 2, retries = 3, delayMs = 5000 }) {
-    this.concurrency = concurrency;
-    this.retries = retries;
-    this.delayMs = delayMs;
+  constructor(fetchPage, { concurrency = 2, attempts = 3, backoffMs = 5000 } = {}) {
+    Object.assign(this, { fetchPage, concurrency, attempts, backoffMs });
     this.queue = [];
     this.active = 0;
   }
 
-  async add(url, parser) {
+  add(url) {
     return new Promise((resolve, reject) => {
-      this.queue.push({ url, parser, resolve, reject, attempts: 0 });
+      this.queue.push({ url, resolve, reject });
       this.process();
     });
   }
 
-  async process() {
+  process() {
     while (this.active < this.concurrency && this.queue.length > 0) {
       const job = this.queue.shift();
       this.active++;
-      this.execute(job).finally(() => {
-        this.active--;
-        this.process();
-      });
+      this.execute(job.url)
+        .then(job.resolve, job.reject)
+        .finally(() => {
+          this.active--;
+          this.process();
+        });
     }
   }
 
-  async execute(job) {
-    try {
-      const html = await collectData(job.url);
-      const result = job.parser(html);
-      job.resolve(result);
-    } catch (err) {
-      job.attempts++;
-      if (job.attempts < this.retries) {
-        // Exponential backoff
-        const backoff = this.delayMs * Math.pow(2, job.attempts);
-        await new Promise((r) => setTimeout(r, backoff));
-        this.queue.push(job);
-      } else {
-        job.reject(new Error(`Failed after ${this.retries} attempts: ${job.url}`));
+  async execute(url) {
+    for (let attempt = 1; ; attempt++) {
+      let failure;
+      try {
+        const page = await this.fetchPage(url);
+        await logAttempt({ url, attempt, status: page.status });
+        return page;
+      } catch (err) {
+        failure = err;
       }
+      await logAttempt({ url, attempt, status: failure.status, error: failure.message });
+      if (failure.retryable === false || attempt >= this.attempts) throw failure;
+      // Exponential backoff: 5s, then 10s
+      await new Promise((r) => setTimeout(r, this.backoffMs * 2 ** (attempt - 1)));
     }
   }
 }
+
+const queue = new ScrapeQueue(collectPage);
+const results = await Promise.allSettled([
+  queue.add('https://example.com/'),
+  queue.add('https://example.org/'),
+]);
 ```
 
-### Key Pipeline Design Principles
+### What to add before production
 
-**Respect concurrency limits.** Two to five concurrent requests is a reasonable ceiling for most targets. Higher concurrency accelerates detection and puts unnecessary load on the target's infrastructure.
+**Keep concurrency low.** For most targets, I'd stay under five concurrent requests.
 
-**Implement exponential backoff.** When requests fail, increase the delay between retries. Hammering a server that is already returning errors is both ineffective and inconsiderate.
+**Separate collection from parsing.** Store the raw HTML first and parse it in a later step. `collectPage` returns the HTML with its URL, status and timestamp, so you can fix a parser bug and reprocess the pages without fetching them again.
 
-**Separate collection from parsing.** Store raw HTML first, then parse it in a separate pipeline stage. If your parser has a bug, you can reprocess stored HTML without re-fetching pages. This also lets you audit exactly what was collected.
+**Keep the crawl log.** It records the time, URL, attempt number, status and error for each attempt, including pages skipped because of `robots.txt` or an earlier refusal. If someone questions how you collected the data, it shows your request rate and where you stopped.
 
-**Log everything.** Record timestamps, response codes, URLs, and retry counts for every request. If a legal question arises about your collection practices, detailed logs demonstrating respectful rate limiting and robots.txt compliance are your best defense.
+**Watch for site redesigns.** Set an alert for when a selector returns nothing or an unexpected format, or you will store bad data without noticing.
 
-**Monitor for structural changes.** Websites redesign regularly. Build alerts that fire when your selectors return empty results or unexpected formats. Stale selectors produce corrupted data that is worse than no data at all.
+## Consider the site and its users
 
-## Ethical Considerations Beyond Legal Compliance
+Public data can still be sensitive once you combine it. A profile of everything a person has posted reveals more than any single post, so collect only what you need.
 
-Legal permissibility sets the floor, not the ceiling. Responsible data collection also considers the impact on target infrastructure and users.
+If your business depends on another company's data, ask about a license, an affiliate partnership or API access. A site that keeps blocking you is an unreliable source.
 
-**Server load.** Your scraping traffic consumes the target's bandwidth, compute, and operational resources. Aggressive scraping can degrade service for real users. Rate limiting is not just a detection-avoidance strategy; it is basic courtesy toward the infrastructure you are accessing.
+## Common questions about anti-bot systems
 
-**Data sensitivity.** Even publicly visible data can be sensitive in aggregate. Collecting individual product pages is different from building a comprehensive profile of every user's public activity across a platform. Consider whether your collection scope is proportionate to your actual need.
+**What is anti-bot security in web scraping?** It is the set of checks a site runs to tell people from programs. It is why a request that works in a browser can fail from code.
 
-**Attribution and value exchange.** If your business depends on data sourced from another company's platform, consider whether there is a sustainable relationship to build. Data licensing, affiliate partnerships, or API access agreements create value for both sides. Scraping as the default data acquisition strategy, when the target has explicitly tried to prevent it, creates an adversarial relationship that scales poorly.
+**Which web scraping APIs handle JavaScript rendering and anti-bot protection?** Most large scraping APIs advertise both. Hard targets show the differences, so test your shortlist against your own URLs using my checklist in the [anti-bot APIs section](#anti-bot-apis-two-opposite-products).
 
-## Final Recommendations for Web Data Collection in 2026
+**Can a bot detection platform allow exceptions for specific traffic?** Yes. Site owners can usually allowlist verified bots such as search engine crawlers, partner IP ranges or specific paths. If you need regular access, asking the owner for an exception or an API is often faster than engineering around the protection.
 
-Modern anti-bot systems operate across four detection layers: TLS fingerprinting during the handshake, JavaScript challenges after the connection, behavioral analysis during the session, and IP reputation scoring across sessions. Each layer independently classifies traffic, and tripping any one of them can block access.
+**How can I scrape websites without getting detected?** No setup stays undetected for long, because vendors keep updating their checks. To lower your block rate, collect only what you need, browse at a human pace and use a browser profile whose signals agree. Use an official API where one exists.
 
-Before engaging with any of these layers, exhaust alternatives. Official APIs, open datasets, and data licensing agreements carry no detection risk and minimal legal exposure. When direct collection is necessary, use headless browsers with realistic configurations, respect robots.txt and rate limits, and consult legal counsel on your specific collection scope and jurisdiction. Teams documenting scraping stacks for a technical audience should pair this guide with [product-led content principles](/blog/post-product-led-content) so tutorials stay credible under scrutiny.
+## What I'd do before building
 
-The technical capability to collect web data has never been greater. The responsibility to do so thoughtfully has never been more important.
+1. Look for an official API, a licensed feed or an open dataset. If one has the data, you avoid detection.
+2. Read the target's terms and `robots.txt`, and check the data for personal information and copyrighted content.
+3. If the site uses one of the anti-bot systems above, talk to a lawyer before you try to get past it. The DMCA cases against SerpApi show that the bypass itself can be the claim.
+4. Run `checkBrowserSignals()` on your own setup so you know what a site can see.
+5. Start with one request every five seconds, log every attempt, and stop when the site refuses.

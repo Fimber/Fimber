@@ -13,7 +13,7 @@
 - [Case study: nine authorization articles for Permify](https://fimberelemuwa.com/blog/permify-case-study): Nine topics I picked and wrote for an open-source authorization service, each reviewed by its co-founder and still live on permify.co two years later.
 - [How to Write Product-Led Content That Engineers Actually Respect](https://fimberelemuwa.com/blog/post-product-led-content): Lead with the problem, prove credibility with working code, introduce the product honestly, and measure activation—not pageviews. A full guide to product-led content engineers trust.
 - [Building Fine-Grained Role Based Access Control (RBAC) in React Apps](https://fimberelemuwa.com/blog/post-rbac-react): Architect permission-based RBAC in React: context checkers, Guard components, protected routes, server middleware, multi-tenant orgs, and tests—with Permify-ready patterns.
-- [How Modern Anti-Bot Systems Work and What Developers Should Know About Web Data Collection](https://fimberelemuwa.com/blog/post-anti-bot-scraping): TLS fingerprinting, JS challenges, behavioral analysis, and the legal landscape (CFAA, hiQ, GDPR)—plus how to build defensible data pipelines without defaulting to aggressive scraping.
+- [How Anti-Bot Systems Work: Browser Detection, Anti-Bot Software and APIs Explained](https://fimberelemuwa.com/blog/post-anti-bot-scraping): How anti-bot systems detect scrapers and automated browsers, who sells them, what an anti-bot API is, and where the law limits scraping.
 
 ## External portfolio
 
