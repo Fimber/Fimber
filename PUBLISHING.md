@@ -30,7 +30,7 @@ Your article starts here, written in Markdown.
 | `date` | Yes | `YYYY-MM-DD`. The newest post is featured at the top of the blog. |
 | `tags` | Yes | They also pick the blog topic: a tag mentioning scraping → Web scraping, AI or LLM → AI, writing or content → Writing, SEO → Technical SEO, anything else → Tutorials. |
 | `updated` | No | `YYYY-MM-DD`, when you revise an article. |
-| `image` | No | Path to a cover image in `public/`, e.g. `/images/cover.webp`. |
+| `image` | No | Path to a cover image in `public/`, e.g. `/images/cover.webp`. It appears on the article and replaces the automatic share image. |
 | `draft` | No | `draft: true` keeps the file out of the site until you remove the line. |
 
 ## 3. Write in Markdown
@@ -47,5 +47,7 @@ Your article starts here, written in Markdown.
 1. Run `npm run dev` and open `http://localhost:3000/blog/your-file-name`.
 2. Run `npm run deploy`. It builds the site (the article page, the blog listing, the sitemap and `llms.txt`) and pushes it to the `hostinger-deploy` branch, which Hostinger publishes to fimberelemuwa.com.
 3. Commit the new Markdown file so the source stays in step with the live site.
+
+The build also makes the image LinkedIn and X show when the article is shared (`public/images/share/`), using the title and first tag. It needs Chrome or Edge installed. Commit the new image and `scripts/share-images.json` with the article.
 
 If something in the details block is wrong, the build stops with a message naming the file and the problem.
