@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P8PY10Z2T4"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-P8PY10Z2T4');
+    </script>
+    <meta charset="UTF-8" >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" >
+    <title>AI agent memory: 4 long-term approaches compared in code | Fimber Elemuwa</title>
+    <meta name="robots" content="index, follow" >
+    <meta name="author" content="Fimber Elemuwa" >
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM site summary" >
+    <meta name="theme-color" content="#0b0b0b" >
+    <script type="module" crossorigin src="/assets/index-QuO0RDsN.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-BNzWB44s.js">
+    <link rel="modulepreload" crossorigin href="/assets/articles-D73wL2pV.js">
+    <link rel="modulepreload" crossorigin href="/assets/blog-post-p--MMmni.js">
+    <link rel="modulepreload" crossorigin href="/assets/App-B5yw9C7_.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-qRpk0SRt.css">
+  <link rel="canonical" href="https://fimberelemuwa.com/blog/ai-agent-memory-compared-in-code">
+<meta name="description" content="I ran one customer conversation through chat replay, a keyed store, Mem0 and Graphiti to see what each agent memory does when a fact changes.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI agent memory: 4 long-term approaches compared in code">
+<meta property="og:description" content="I ran one customer conversation through chat replay, a keyed store, Mem0 and Graphiti to see what each agent memory does when a fact changes.">
+<meta property="og:url" content="https://fimberelemuwa.com/blog/ai-agent-memory-compared-in-code">
+<meta property="og:image" content="https://fimberelemuwa.com/images/share/ai-agent-memory-compared-in-code.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI agent memory: 4 long-term approaches compared in code">
+<meta name="twitter:description" content="I ran one customer conversation through chat replay, a keyed store, Mem0 and Graphiti to see what each agent memory does when a fact changes.">
+<meta name="twitter:image" content="https://fimberelemuwa.com/images/share/ai-agent-memory-compared-in-code.png">
+<meta property="og:image:alt" content="AI agent memory: 4 long-term approaches compared in code">
+<meta name="twitter:image:alt" content="AI agent memory: 4 long-term approaches compared in code">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"AI agent memory: 4 long-term approaches compared in code","description":"I ran one customer conversation through chat replay, a keyed store, Mem0 and Graphiti to see what each agent memory does when a fact changes.","image":"https://fimberelemuwa.com/images/share/ai-agent-memory-compared-in-code.png","author":{"@type":"Person","name":"Fimber Elemuwa","url":"https://fimberelemuwa.com","jobTitle":"Technical Content Specialist & Strategist","sameAs":["https://www.linkedin.com/in/fimber-elemuwa","https://blog.logrocket.com/author/fimberelemuwa/"]},"publisher":{"@type":"Person","name":"Fimber Elemuwa","url":"https://fimberelemuwa.com"},"datePublished":"2026-12-23","dateModified":"2026-12-23","url":"https://fimberelemuwa.com/blog/ai-agent-memory-compared-in-code","mainEntityOfPage":{"@type":"WebPage","@id":"https://fimberelemuwa.com/blog/ai-agent-memory-compared-in-code"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://fimberelemuwa.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://fimberelemuwa.com/blog"},{"@type":"ListItem","position":3,"name":"AI agent memory: 4 long-term approaches compared in code","item":"https://fimberelemuwa.com/blog/ai-agent-memory-compared-in-code"}]}</script></head>
+  <body>
+    <div id="root"><link rel="preload" as="image" href="/images/fimber-portrait.webp"><div class="fe-post" data-theme="dark"><div class="fe-progress" aria-hidden="true"></div><header class="border-b border-[var(--rule)]"><div class="max-w-[1120px] mx-auto px-6 py-[18px] box-border flex flex-wrap gap-4 items-center justify-between"><a href="/" class="font-display text-[22px] tracking-[-0.03em] no-underline" aria-label="Fimber Elemuwa, home">FE<span class="text-[var(--accent-ink)]">.</span></a><nav aria-label="Primary" class="flex flex-wrap gap-[22px] mono text-xs !tracking-[0.08em]"><a href="/#services" class="no-underline">Services</a><a href="/#work" class="no-underline">Work</a><a href="/writing" class="no-underline">Writing</a><a href="/blog" class="no-underline" aria-current="page">Blog</a><a href="/#about" class="no-underline">About</a><a href="/#contact" class="no-underline">Contact</a></nav><div role="group" aria-label="Reading settings" class="flex flex-wrap items-center gap-2"><button type="button" class="fe-ctl min-w-11 min-h-11 rounded-full border border-[var(--rule)] bg-transparent text-[var(--ink)] cursor-pointer font-read text-[15px]" aria-label="Decrease text size">A−</button><button type="button" class="fe-ctl min-w-11 min-h-11 rounded-full border border-[var(--rule)] bg-transparent text-[var(--ink)] cursor-pointer font-read text-[19px]" aria-label="Increase text size">A+</button><button type="button" aria-pressed="false" class="fe-ctl min-h-11 px-4 rounded-full border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] mono text-xs !tracking-[0.08em] cursor-pointer">Light mode</button></div></div></header><main><article><div class="fe-fade max-w-[760px] mx-auto px-6 pt-16 box-border"><a href="/blog" class="inline-flex items-center gap-2 min-h-11 mono text-xs !tracking-[0.08em] text-[var(--muted)] no-underline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>All posts</a><div class="flex flex-wrap gap-2.5 mt-5 mb-6"><span class="mono text-xs !tracking-[0.08em] px-3 py-[7px] rounded-full bg-lime text-ink">AI</span><span class="mono text-xs !tracking-[0.08em] px-3 py-[7px] rounded-full border border-[var(--rule)]">AI Agents</span><span class="mono text-xs !tracking-[0.08em] px-3 py-[7px] rounded-full border border-[var(--rule)]">Agent Memory</span></div><h1 class="m-0 font-display leading-[1.04] tracking-[-0.035em] [text-wrap:balance]" style="font-size:clamp(36px, 5.4vw, 60px)">AI agent memory: 4 long-term approaches compared in code</h1><p class="mt-6 mb-0 font-read text-[23px] leading-normal text-[var(--muted)] [text-wrap:pretty]">I ran one customer conversation through chat replay, a keyed store, Mem0 and Graphiti to see what each agent memory does when a fact changes.</p><div class="flex flex-wrap items-center gap-4 mt-9 py-5 border-y border-[var(--rule)]"><img src="/images/fimber-portrait.webp" alt="Fimber Elemuwa" class="w-[52px] h-[52px] rounded-full object-cover" style="object-position:50% 18%"><div class="flex-[1_1_200px]"><p class="m-0 font-semibold">Fimber Elemuwa</p><p class="m-0 mt-0.5 text-sm text-[var(--muted)]"><time dateTime="2026-12-23T12:00:00Z">23 Dec 2026</time> · <!-- -->14<!-- --> min read</p></div><button type="button" class="fe-ctl inline-flex items-center min-h-11 px-4 rounded-full border border-[var(--rule)] bg-transparent text-[var(--ink)] text-sm font-medium cursor-pointer">Share</button></div></div><div class="fe-prose max-w-[760px] mx-auto px-6 pt-10 box-border" style="font-size:20px"><nav class="fe-toc mb-[2.4em] font-sans text-[0.82em] leading-normal" aria-label="In this article"><p class="m-0 mb-[0.8em] mono text-xs text-[var(--muted)]">In this article</p><ol class="!m-0 !p-0 list-none !gap-0 border-l-2 border-[var(--rule)]"><li><a href="#how-the-four-approaches-did" class="block py-1.5 pl-4">How the four approaches did</a></li><li><a href="#the-conversation-i-tested" class="block py-1.5 pl-4">The conversation I tested</a></li><li><a href="#replay-the-full-history" class="block py-1.5 pl-4">Replay the full history</a></li><li><a href="#overwrite-facts-in-a-keyed-store" class="block py-1.5 pl-4">Overwrite facts in a keyed store</a></li><li><a href="#let-mem0-extract-the-facts" class="block py-1.5 pl-4">Let Mem0 extract the facts</a></li><li><a href="#track-dates-with-graphiti" class="block py-1.5 pl-4">Track dates with Graphiti</a></li><li><a href="#what-a-small-real-model-answered" class="block py-1.5 pl-4">What a small real model answered</a></li><li><a href="#delete-a-user-then-check-the-database" class="block py-1.5 pl-4">Delete a user, then check the database</a></li><li><a href="#which-one-to-choose" class="block py-1.5 pl-4">Which one to choose</a></li></ol></nav><div><p>A customer moves from your Pro plan to Enterprise. Two weeks later they ask your support agent about their limits, and it quotes the Pro ones. The memory store holds both plans, and nothing in the prompt says which is current.</p>
+<p>Long-term memory for an AI agent is a store outside the model that keeps facts between sessions and adds the relevant ones to the next prompt. Use a keyed store when you know the fields in advance, a memory layer such as Mem0 when you don't, and a temporal graph such as Graphiti when the agent must know what was true on an earlier date.</p>
+<p>I ran one conversation through all three, plus a replay of the chat history, to see what each does when a fact changes.</p>
+<p>Two results matter even if you've already picked a tool. After I deleted a customer from Mem0, it still sent her old messages to the model, and when a small real model did the extraction, all three tools stored details she never gave.</p>
+<h2 id="how-the-four-approaches-did">How the four approaches did</h2>
+<p>Ada starts on Pro on 7 September and moves to Enterprise on 19 October. I asked each store for her plan now and her plan in September.</p>
+<p><img src="/images/blog/agent-memory-timeline.webp" alt="Timeline of Ada moving from Pro on 7 September to Enterprise on 19 October. Full replay holds both messages. The keyed store holds only Enterprise. Mem0 holds Pro with no end date and Enterprise. Graphiti holds Pro, ended 19 October, and Enterprise." loading="lazy" decoding="async" ></p>
+<p><em>Mem0 is the only store that leaves both plans open. Graphiti gives the old one an end date.</em></p>
+<div class="fe-table"><table><thead><tr><th scope="col">Approach</th><th scope="col">Plan now</th><th scope="col">Plan in September</th><th scope="col">Tokens added to the prompt</th></tr></thead><tbody><tr><td>Full history replay</td><td>Both plans, in date order</td><td>Both plans, in date order</td><td>168</td></tr><tr><td>Keyed store (LangGraph)</td><td>Enterprise</td><td>Lost</td><td>56</td></tr><tr><td>Memory layer (Mem0)</td><td>Both plans, Enterprise ranked first</td><td>Both plans, Enterprise ranked first</td><td>89</td></tr><tr><td>Temporal graph (Graphiti)</td><td>Enterprise, marked current</td><td>Pro, marked as ended on 19 October</td><td>95</td></tr></tbody></table></div>
+<p>I replaced the extraction model with a small local server that returns fixed answers. Every tool stored the same facts, so the differences come from the stores.</p>
+<p>The scripts and results are in <a href="https://github.com/Fimber/ai-memory-benchmark-article" target="_blank" rel="noopener noreferrer">this GitHub repo</a>. You can rerun them without an API key.</p>
+<p>This is one short conversation, and fixed answers never miss a fact. I also ran it with a small real model. Those results follow the Graphiti section. The search scores in the Mem0 section come from spaCy word vectors, so your ranking will differ.</p>
+<p>Mem0 is a former client and paid me for four articles in 2026. It didn't pay for this one or see it before publication.</p>
+<h2 id="the-conversation-i-tested">The conversation I tested</h2>
+<p>Ada has three sessions. A second user, Bola, is on the Starter plan, so I could check that one customer's facts never reach another.</p>
+<figure class="fe-code"><div class="fe-code-head"><span>python</span><button type="button" data-copy>Copy</button></div><pre><code>SESSIONS = [
+    (&quot;ada&quot;, &quot;2026-09-07T09:00:00+00:00&quot;, [
+        (&quot;user&quot;, &quot;Hi, we're on the Pro plan and we deploy to eu-west.&quot;),
+        (&quot;assistant&quot;, &quot;Thanks, Ada. How should we reach you about incidents?&quot;),
+        (&quot;user&quot;, &quot;Email me. I never check Slack.&quot;),
+    ]),
+    (&quot;ada&quot;, &quot;2026-09-28T14:30:00+00:00&quot;, [
+        (&quot;user&quot;, &quot;Our Node.js 22 builds keep failing with exit code 137.&quot;),
+        (&quot;assistant&quot;, &quot;Exit code 137 usually means the build ran out of memory. Try a larger build machine.&quot;),
+        (&quot;user&quot;, &quot;That fixed it, thanks.&quot;),
+    ]),
+    (&quot;bola&quot;, &quot;2026-10-05T11:00:00+00:00&quot;, [
+        (&quot;user&quot;, &quot;Hello, my team is on the Starter plan.&quot;),
+    ]),
+    (&quot;ada&quot;, &quot;2026-10-19T08:15:00+00:00&quot;, [
+        (&quot;user&quot;, &quot;We moved to the Enterprise plan this morning.&quot;),
+        (&quot;assistant&quot;, &quot;Welcome to Enterprise, Ada.&quot;),
+    ]),
+]</code></pre></figure>
+<p>I used Python 3.12, langgraph 1.3.6, mem0ai 2.2.1 and graphiti-core 1.0.1.</p>
+<p>The snippets below leave out setup. Before they run, LangGraph needs <code>store.setup()</code> to create its tables, and Graphiti needs a database driver, an embedder and a model client.</p>
+<h2 id="replay-the-full-history">Replay the full history</h2>
+<p>I started with no memory tool, so I had something to compare the others against. I put every past message into the prompt with its date:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>python</span><button type="button" data-copy>Copy</button></div><pre><code>def context(user):
+    return &quot;\n&quot;.join(f&quot;[{when[:10]}] {role}: {text}&quot;
+                     for who, when, messages in SESSIONS if who == user
+                     for role, text in messages)</code></pre></figure>
+<p>I added the date because &quot;this morning&quot; in Ada's last message means nothing without it. With dates, the prompt can answer both plan questions:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>text</span><button type="button" data-copy>Copy</button></div><pre><code>[2026-09-07] user: Hi, we're on the Pro plan and we deploy to eu-west.
+...
+[2026-10-19] user: We moved to the Enterprise plan this morning.</code></pre></figure>
+<p>Ada's three sessions take 168 tokens. When I repeated her second session until she had 10, the prompt reached 651 tokens. At 100 sessions it was 6,861, and you pay for all of them on every question.</p>
+<p>I'd start here if your users have a few short sessions. Keep the dated messages, and you can build the other three from them later.</p>
+<h2 id="overwrite-facts-in-a-keyed-store">Overwrite facts in a keyed store</h2>
+<p>Next I gave each fact a fixed name. A support agent needs a customer's plan, region, contact method and runtime, so I described those four fields and had the model fill in whatever the customer mentioned:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>python</span><button type="button" data-copy>Copy</button></div><pre><code>class ProfileUpdate(BaseModel):
+    plan: str | None = None
+    region: str | None = None
+    contact: str | None = None
+    runtime: str | None = None
+
+def remember(user, when, messages):
+    transcript = &quot;\n&quot;.join(f&quot;{role}: {text}&quot; for role, text in messages)
+    reply = client.chat.completions.parse(
+        model=&quot;gpt-4o-mini&quot;,
+        messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: PROMPT}, {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: transcript}],
+        response_format=ProfileUpdate,
+    )
+    for field, value in reply.choices[0].message.parsed.model_dump(exclude_none=True).items():
+        store.put((&quot;users&quot;, user), field, {&quot;value&quot;: value, &quot;said_at&quot;: when[:10]})</code></pre></figure>
+<p>The <code>store</code> is LangGraph's <code>SqliteStore</code>. I put the user ID in the namespace and the field name in the key, so when Ada changes plan, the second <code>put</code> replaces the first. I passed <code>exclude_none=True</code> because her second session never mentions a region. Without it, that session would have replaced <code>eu-west</code> with nothing.</p>
+<p>Ada's plan after her first and last sessions:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>text</span><button type="button" data-copy>Copy</button></div><pre><code>2026-09-07  {'value': 'Pro', 'said_at': '2026-09-07'}
+2026-10-19  {'value': 'Enterprise', 'said_at': '2026-10-19'}</code></pre></figure>
+<p>The prompt now names one plan, and her whole profile takes 56 tokens. Pro is gone, so the agent can't explain a September invoice. If you need the old value, append each change to a separate table before you call <code>put</code>.</p>
+<p>The other limit is the field list. Had Ada mentioned a compliance deadline, this code would have dropped it.</p>
+<h2 id="let-mem0-extract-the-facts">Let Mem0 extract the facts</h2>
+<p>With Mem0 I wrote no field list. I passed it the messages, and its prompt decided which facts to keep. I ran the open source library with a local Qdrant database, and saved the session date with each fact:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>python</span><button type="button" data-copy>Copy</button></div><pre><code>for user, when, messages in SESSIONS:
+    memory.add(
+        [{&quot;role&quot;: role, &quot;content&quot;: text} for role, text in messages],
+        user_id=user,
+        metadata={&quot;said_at&quot;: when[:10]},
+    )
+
+hits = memory.search(&quot;Which plan is Ada's team on?&quot;, filters={&quot;user_id&quot;: &quot;ada&quot;})[&quot;results&quot;]</code></pre></figure>
+<p>The search returned all five of Ada's facts, with both plans at the top:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>text</span><button type="button" data-copy>Copy</button></div><pre><code>0.952  Ada's team is on the Enterprise plan  2026-10-19
+0.948  Ada's team is on the Pro plan  2026-09-07
+0.841  Ada's team builds with Node.js 22  2026-09-28
+0.746  Ada's team deploys to eu-west  2026-09-07
+0.740  Ada wants incident updates by email  2026-09-07</code></pre></figure>
+<p>The gap between the two plans is 0.004. When I asked about September, Enterprise still ranked first.</p>
+<p>Older versions could update or delete a memory when a new fact contradicted it. The current library <a href="https://docs.mem0.ai/migration/oss-v2-to-v3" target="_blank" rel="noopener noreferrer">only adds</a>, and leaves it to search to rank the current fact higher. Guides written before version 2.0, including my own early Mem0 work, describe the old behavior.</p>
+<p>Two changes to my code made the results usable:</p>
+<ul><li><strong>Save the date yourself.</strong> Mem0 set <code>created_at</code> to the day I ran the script, because <code>add()</code> accepts a <code>timestamp</code> only on the hosted platform. My <code>said_at</code> field is the only record of when Ada spoke. Put it in the prompt beside each fact.</li><li><strong>Filter every search by user.</strong> <code>search()</code> rejects a top-level <code>user_id</code>, so it goes inside <code>filters</code>. With the filter set, Bola's search returned only the Starter plan. The same rule applies to any <a href="https://fimberelemuwa.com/blog/post-rbac-react" target="_blank" rel="noopener noreferrer">permission check</a>. Do it on the server, from the logged-in session.</li></ul>
+<p>Mem0 sent the model 30,993 prompt tokens to store four short sessions, or about 7,700 for each. Much of that is fixed instructions, so check whether your provider discounts repeated prompts.</p>
+<p><img src="/images/blog/agent-memory-tokens.webp" alt="Bar chart of prompt tokens sent to store four sessions. Keyed store: 248 tokens in 4 calls. Graphiti: 21,047 tokens in 19 calls. Mem0: 30,993 tokens in 4 calls." loading="lazy" decoding="async" ></p>
+<p><em>What each tool sent to the extraction model in one run. The replay approach sends nothing, because it extracts nothing.</em></p>
+<h2 id="track-dates-with-graphiti">Track dates with Graphiti</h2>
+<p>Graphiti, from the company behind Zep, stores facts as links in a graph and gives each one a start and an end date. It needs a graph database. For this test I used FalkorDB Lite, which installs with pip and needs no separate server. It would not install on Windows, so I used Relate, another embedded database, for the real-model run below.</p>
+<figure class="fe-code"><div class="fe-code-head"><span>python</span><button type="button" data-copy>Copy</button></div><pre><code>await graphiti.add_episode(
+    name=f&quot;{user} {when[:10]}&quot;,
+    episode_body=&quot;\n&quot;.join(f&quot;{role}: {text}&quot; for role, text in messages),
+    source_description=&quot;support chat&quot;,
+    reference_time=datetime.fromisoformat(when),
+    group_id=user,
+)</code></pre></figure>
+<p>I passed the session date as <code>reference_time</code>, because Graphiti dates new facts from it. <code>group_id</code> keeps Ada and Bola in separate graphs.</p>
+<p>After the October session, a search returned all five of Ada's facts. These two were about her plan:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>text</span><button type="button" data-copy>Copy</button></div><pre><code>Ada's team is on the Enterprise plan (2026-10-19 to now)
+Ada's team is on the Pro plan (2026-09-07 to 2026-10-19)</code></pre></figure>
+<p>Graphiti kept the old fact and <a href="https://github.com/getzep/graphiti" target="_blank" rel="noopener noreferrer">closed its date range</a>. Search returns both, so I filtered them by date before building the prompt:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>python</span><button type="button" data-copy>Copy</button></div><pre><code>def true_on(edges, day):
+    return [e for e in edges
+            if (e.valid_at is None or e.valid_at &lt;= day)
+            and (e.invalid_at is None or e.invalid_at &gt; day)]</code></pre></figure>
+<p>I passed <code>day</code> as <code>datetime(2026, 9, 15, tzinfo=timezone.utc)</code>. Graphiti's dates carry a time zone, and Python raises a <code>TypeError</code> if you compare them with a date that has none.</p>
+<p>This returned Pro for 15 September and Enterprise for 23 December. No other approach recorded when each plan started and ended.</p>
+<h3 id="what-happens-when-the-model-gets-it-wrong">What happens when the model gets it wrong</h3>
+<p>A model decides whether two facts contradict each other, so I changed my fixed answers to make two mistakes:</p>
+<div class="fe-table"><table><thead><tr><th scope="col">Mistake</th><th scope="col">Plans marked as current</th></tr></thead><tbody><tr><td>The model misses the contradiction</td><td>Pro and Enterprise</td></tr><tr><td>The model flags it but returns no dates</td><td>Pro and Enterprise</td></tr></tbody></table></div>
+<p>Graphiti compares dates before it closes a fact, so an undated fact ends nothing. Neither run raised an error. I'd add a test that changes one fact and checks that the old one has an end date.</p>
+<p>Graphiti made between 17 and 19 model calls to store the four sessions, depending on the run. Mem0 and the keyed store made four each. Graphiti skips some steps, such as duplicate checks and summaries, when it can.</p>
+<h2 id="what-a-small-real-model-answered">What a small real model answered</h2>
+<p>For the second run, I replaced the fixed answers with Qwen2.5-1.5B-Instruct and the word vectors with bge-small-en-v1.5, both on my computer. The 3B version of Qwen would not load on it. The 1.5B model extracted the facts and answered the questions. I asked each plan question five times per approach, and the model had to pick Starter, Pro, Enterprise or unknown.</p>
+<div class="fe-table"><table><thead><tr><th scope="col">Approach</th><th scope="col">Plan now</th><th scope="col">Plan in September</th><th scope="col">Correct answers</th><th scope="col">Tokens added</th></tr></thead><tbody><tr><td>Full history replay</td><td>Enterprise</td><td>Pro</td><td>10 of 10</td><td>169</td></tr><tr><td>Keyed store</td><td>Enterprise</td><td>Enterprise (wrong)</td><td>5 of 10</td><td>54</td></tr><tr><td>Mem0</td><td>Enterprise</td><td>Pro</td><td>10 of 10</td><td>156</td></tr><tr><td>Graphiti</td><td>Enterprise</td><td>Unknown</td><td>5 of 10</td><td>70</td></tr></tbody></table></div>
+<p>I counted these tokens with the cl100k_base tokenizer and the first run with o200k_base, so ignore small differences between the two tables.</p>
+<p>The two scores of 5 have different causes. The keyed store had overwritten Pro, so the model answered Enterprise for September, which is worse than saying it didn't know.</p>
+<p>With Graphiti, the model never extracted Ada's Pro plan from the September session, so the graph had nothing to put an end date on. With the fixed answers, Graphiti got this question right. I'd check what your model extracts before you judge the graph.</p>
+<p>I replayed that session to read the raw reply. The model had returned one fact, trimmed here to the main fields:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>json</span><button type="button" data-copy>Copy</button></div><pre><code>{
+  &quot;source_entity_name&quot;: &quot;user&quot;,
+  &quot;target_entity_name&quot;: &quot;Ada&quot;,
+  &quot;relation_type&quot;: &quot;DEPLOYED_TO&quot;,
+  &quot;fact&quot;: &quot;deployments to eu-west&quot;,
+  &quot;valid_at&quot;: &quot;2026-09-07T09:00:00Z&quot;
+}</code></pre></figure>
+<p>Graphiti still had the answer. It keeps each original message as an episode, and Ada's first message still names the Pro plan. By default, <code>search()</code> returns only the extracted facts. Ask for both when a missed fact would matter:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>python</span><button type="button" data-copy>Copy</button></div><pre><code>found = await graphiti.search(question, group_ids=[&quot;ada&quot;], scope=[&quot;edges&quot;, &quot;episodes&quot;])
+messages = [(e.valid_at.date(), e.content) for e in found.episodes]</code></pre></figure>
+<p>With the Pro fact missing from the graph, this search returned the dated 7 September message. It returns whole conversations, so it adds more tokens.</p>
+<p>Mem0 ranked Enterprise first for the September question again. The model still answered Pro all five times, using the date saved with each fact. Mem0 never stored Bola's Starter plan, so her search came back empty.</p>
+<h3 id="the-scores-hide-invented-details">The scores hide invented details</h3>
+<p>I also read what each tool had stored. All three held something Ada never said:</p>
+<ul><li><strong>Keyed store.</strong> It dated her Node.js runtime 7 September, three weeks before she mentioned it, and dropped the version number. It also saved her contact method again on 19 October, when she hadn't raised it.</li><li><strong>Mem0.</strong> One memory said she resolved her deployment problem &quot;by reaching out via email&quot;. A larger build machine fixed it.</li><li><strong>Graphiti.</strong> It recorded Node.js 22 as deployed to eu-west on 7 September. Ada first named that version on 28 September.</li></ul>
+<p><img src="/images/blog/agent-memory-invented.webp" alt="Three errors compared with the conversation. The keyed store dated Node.js 7 September and lost the version. Mem0 said Ada fixed a deployment problem by reaching out via email. Graphiti dated Node.js 22 to 7 September, three weeks early." loading="lazy" decoding="async" ></p>
+<p><em>One error from each tool, beside what Ada and the agent said.</em></p>
+<p>Mem0 scored 10 of 10 with that false memory in its prompt, because I only asked about plans. <code>exclude_none</code> doesn't help here either, since it skips empty values and saves invented ones. I'd check that each extracted value appears in the transcript before saving it.</p>
+<p>I asked the questions at a temperature of 0.7, and each approach still gave the same answer all five times. The extraction ran at 0 for Graphiti and the keyed store, and 0.1 for Mem0. This is still two questions answered by one small model. A larger model may extract more.</p>
+<h2 id="delete-a-user-then-check-the-database">Delete a user, then check the database</h2>
+<p>I deleted Ada from each store, searched for her, then looked inside the database. The keyed store and Graphiti had nothing left, and Bola's facts were untouched.</p>
+<p>Mem0's search came back empty too. Its history database still held her data:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>text</span><button type="button" data-copy>Copy</button></div><pre><code>after delete_all(): [] | 8 chat messages, 10 history rows</code></pre></figure>
+<p>Mem0 keeps a second database, by default at <code>~/.mem0/history.db</code>. It holds each user's last 10 messages word for word, plus a log of every fact added or deleted. <code>delete_all(user_id=&quot;ada&quot;)</code> clears the search index and leaves both tables alone.</p>
+<p><img src="/images/blog/agent-memory-history.webp" alt="Rows of the Mem0 messages table after delete_all for Ada. All eight of her chat messages are still stored, along with one message from Bola." loading="lazy" decoding="async" ></p>
+<p><em>The messages table after the delete, with the rows laid out for reading.</em></p>
+<p>Mem0 also reuses those messages. I added one new message for Ada after deleting her, and the prompt Mem0 sent for extraction included &quot;we're on the Pro plan&quot; from September.</p>
+<p><img src="/images/blog/agent-memory-leak.webp" alt="Diagram showing that delete_all clears the Mem0 search index but never reaches history.db, whose eight messages then appear in the next extraction prompt for Ada." loading="lazy" decoding="async" ></p>
+<p><em>The path her September message took back to the model.</em></p>
+<p>This function also clears those two tables for one user:</p>
+<figure class="fe-code"><div class="fe-code-head"><span>python</span><button type="button" data-copy>Copy</button></div><pre><code>def forget(user):
+    ids = [m[&quot;id&quot;] for m in memory.get_all(filters={&quot;user_id&quot;: user}, top_k=10_000)[&quot;results&quot;]]
+    memory.delete_all(user_id=user)
+    with sqlite3.connect(HISTORY) as db:
+        db.execute(&quot;DELETE FROM messages WHERE session_scope = ?&quot;, (f&quot;user_id={user}&quot;,))
+        db.executemany(&quot;DELETE FROM history WHERE memory_id = ?&quot;, [(i,) for i in ids])</code></pre></figure>
+<p>I collect the memory IDs first because the history table has no user column. After <code>forget(&quot;ada&quot;)</code>, both tables had no rows for her, and the next extraction prompt contained none of her old messages. It misses log rows for any memory you deleted before calling it. It also relies on table names inside version 2.2.1, so test it again when you upgrade.</p>
+<p>If you keep raw transcripts, delete those too.</p>
+<h2 id="which-one-to-choose">Which one to choose</h2>
+<div class="fe-table"><table><thead><tr><th scope="col">Choose</th><th scope="col">When</th><th scope="col">Look elsewhere if</th></tr></thead><tbody><tr><td>Full history replay</td><td>Users have a few short sessions</td><td>Prompts keep growing with every visit</td></tr><tr><td>Keyed store</td><td>You can list the fields your agent needs</td><td>You need old values, or facts you can't predict</td></tr><tr><td>Mem0</td><td>Facts are open-ended and you can add dates to them</td><td>Two versions of a fact in one prompt would cause harm</td></tr><tr><td>Graphiti</td><td>The agent must answer questions about the past</td><td>You can't afford several model calls for each write</td></tr></tbody></table></div>
+<p>For the support agent in this test, I'd use the keyed store for the plan, region and contact method, with a table of past plans beside it. I'd add Mem0 only for the details that don't fit a field.</p>
+<p>I left out Letta, where the agent edits its own memory, because my fixed answers would have made those edits for it.</p>
+<p>Before you commit, write one test: store a fact, change it, and read back everything your agent would see. That test catches the bug this article opened with.</p>
+<p>I write tutorials and comparisons like this for AI infrastructure companies. If you have a tool that developers struggle to evaluate, <a href="https://fimberelemuwa.com" target="_blank" rel="noopener noreferrer">tell me what it does</a>.</p></div></div></article><section aria-label="About the author" class="max-w-[760px] mx-auto mt-12 px-6 box-border"><div class="flex flex-wrap gap-6 items-center p-7 rounded-[20px] bg-[var(--surface)]"><img src="/images/fimber-portrait.webp" alt="Fimber Elemuwa" class="w-[88px] h-[88px] rounded-full object-cover" style="object-position:50% 18%"><div class="flex-[1_1_280px]"><p class="m-0 mb-1 mono text-xs text-[var(--muted)]">Written by</p><p class="m-0 mb-2 font-display font-bold text-[22px] tracking-[-0.02em]">Fimber Elemuwa</p><p class="m-0 leading-[1.55] text-[var(--muted)]">I plan and write content for developer tool companies on web data, technical SEO and AI.</p></div><a href="/#contact" class="inline-flex items-center min-h-12 px-[22px] rounded-full bg-lime !text-ink font-semibold no-underline">Work with me</a></div></section><section aria-label="Keep reading" class="max-w-[1120px] mx-auto px-6 pt-20 pb-24 box-border"><h2 class="m-0 mb-7 font-display text-[32px] tracking-[-0.03em]">Keep reading</h2><div class="grid gap-5" style="grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr))"><a href="/blog/how-to-get-cited-by-chatgpt" class="fe-rel flex flex-col gap-3 p-6 rounded-[18px] border border-[var(--rule)] no-underline"><span class="mono text-xs !tracking-[0.08em] text-[var(--accent-ink)]">AI<!-- --> · <!-- -->14<!-- --> min read</span><span class="font-display font-bold text-[22px] leading-[1.15] tracking-[-0.02em]">How to get cited by ChatGPT, for developer tools</span></a><a href="/blog/permify-case-study" class="fe-rel flex flex-col gap-3 p-6 rounded-[18px] border border-[var(--rule)] no-underline"><span class="mono text-xs !tracking-[0.08em] text-[var(--accent-ink)]">Writing<!-- --> · <!-- -->4<!-- --> min read</span><span class="font-display font-bold text-[22px] leading-[1.15] tracking-[-0.02em]">Case study: nine authorization articles for Permify</span></a><a href="/blog/post-product-led-content" class="fe-rel flex flex-col gap-3 p-6 rounded-[18px] border border-[var(--rule)] no-underline"><span class="mono text-xs !tracking-[0.08em] text-[var(--accent-ink)]">Writing<!-- --> · <!-- -->17<!-- --> min read</span><span class="font-display font-bold text-[22px] leading-[1.15] tracking-[-0.02em]">How to Write Product-Led Content That Engineers Actually Respect</span></a></div></section></main><footer class="border-t border-[var(--rule)]"><div class="max-w-[1120px] mx-auto p-6 box-border flex flex-wrap justify-between gap-3 mono text-xs !tracking-[0.08em] text-[var(--muted)]"><span>© 2026 Fimber Elemuwa</span><a href="/blog" class="no-underline">Back to all posts</a></div></footer></div></div>
+  </body>
+</html>
