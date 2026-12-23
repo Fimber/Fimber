@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="t d" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif">
+  <title id="t">What ChatGPT cited, by question type</title>
+  <desc id="d">142 sources over two days. Which tool: 22 vendor comparison pages, 8 docs and GitHub, 10 everything else. Comparison: 6, 34 and 19. How to: 0, 18 and 8. Error: 0, 14 and 3.</desc>
+  <rect width="960" height="430" rx="16" fill="#ffffff"/>
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#191919">What ChatGPT cited, by question type</text>
+  <text x="40" y="76" font-size="15" fill="#666666">142 sources from 20 prompts, run on 22 and 23 December 2026</text>
+  <rect x="40" y="101" width="14" height="14" rx="3" fill="#257de0"/><text x="62" y="113" font-size="15" fill="#191919">Vendor comparison pages</text>
+  <rect x="290" y="101" width="14" height="14" rx="3" fill="#f47230"/><text x="312" y="113" font-size="15" fill="#191919">Docs and GitHub</text>
+  <rect x="460" y="101" width="14" height="14" rx="3" fill="#c3cad5"/><text x="482" y="113" font-size="15" fill="#191919">Everything else</text>
+  <text x="134" y="174" font-size="16" font-weight="600" text-anchor="end" fill="#191919">Which tool</text>
+  <rect x="150" y="150" width="262" height="36" fill="#257de0"/><text x="281" y="174" font-size="15" font-weight="600" text-anchor="middle" fill="#ffffff">22</text>
+  <rect x="414" y="150" width="94" height="36" fill="#f47230"/><text x="461" y="174" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">8</text>
+  <path d="M510 150H624a4 4 0 0 1 4 4V182a4 4 0 0 1 -4 4H510z" fill="#c3cad5"/><text x="569" y="174" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">10</text>
+  <text x="640" y="174" font-size="15" fill="#666666">40 total</text>
+  <text x="134" y="238" font-size="16" font-weight="600" text-anchor="end" fill="#191919">Comparison</text>
+  <rect x="150" y="214" width="70" height="36" fill="#257de0"/><text x="185" y="238" font-size="15" font-weight="600" text-anchor="middle" fill="#ffffff">6</text>
+  <rect x="222" y="214" width="406" height="36" fill="#f47230"/><text x="425" y="238" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">34</text>
+  <path d="M630 214H852a4 4 0 0 1 4 4V246a4 4 0 0 1 -4 4H630z" fill="#c3cad5"/><text x="743" y="238" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">19</text>
+  <text x="868" y="238" font-size="15" fill="#666666">59 total</text>
+  <text x="134" y="302" font-size="16" font-weight="600" text-anchor="end" fill="#191919">How to</text>
+  <rect x="150" y="278" width="214" height="36" fill="#f47230"/><text x="257" y="302" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">18</text>
+  <path d="M366 278H456a4 4 0 0 1 4 4V310a4 4 0 0 1 -4 4H366z" fill="#c3cad5"/><text x="413" y="302" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">8</text>
+  <text x="472" y="302" font-size="15" fill="#666666">26 total</text>
+  <text x="134" y="366" font-size="16" font-weight="600" text-anchor="end" fill="#191919">Error</text>
+  <rect x="150" y="342" width="166" height="36" fill="#f47230"/><text x="233" y="366" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">14</text>
+  <path d="M318 342H348a4 4 0 0 1 4 4V374a4 4 0 0 1 -4 4H318z" fill="#c3cad5"/><text x="335" y="366" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">3</text>
+  <text x="364" y="366" font-size="15" fill="#666666">17 total</text>
+  <path d="M149 140V388" stroke="#c3cad5"/>
+</svg>
