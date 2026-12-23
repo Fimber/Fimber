@@ -18,6 +18,7 @@ import {
   SITE_TAGLINE,
   absoluteUrl,
   postPath,
+  postShareImage,
   resolveOgImage,
 } from '../siteConfig';
 
@@ -163,7 +164,7 @@ export function resolvePageMeta(pathname: string, posts?: BlogPost[]): PageMeta 
     if (post) {
       const articleUrl = absoluteUrl(postPath(post.id));
       const title = `${post.title} | ${SITE_NAME}`;
-      const ogImage = resolveOgImage(post.image);
+      const ogImage = postShareImage(post);
       return {
         title,
         description: post.excerpt,
@@ -180,6 +181,12 @@ export function resolvePageMeta(pathname: string, posts?: BlogPost[]): PageMeta 
             ogType: 'article',
             imageUrl: ogImage,
           }),
+          metaProperty('og:image:alt', post.title),
+          meta('twitter:image:alt', post.title),
+          // Generated share images are always this size; stating it helps the first share show the image
+          ...(post.image
+            ? []
+            : [metaProperty('og:image:width', '1200'), metaProperty('og:image:height', '630')]),
           jsonLdScript(articleJsonLd(post)),
           jsonLdScript(
             breadcrumbJsonLd([

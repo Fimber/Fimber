@@ -10,18 +10,24 @@ import {
   WRITING_PAGE_DESCRIPTION,
   absoluteUrl,
   postPath,
+  postShareImage,
 } from '../siteConfig';
+
+/** Shared by the homepage Person schema and every article's author */
+const AUTHOR = {
+  '@type': 'Person',
+  name: SITE_NAME,
+  url: SITE_URL,
+  jobTitle: 'Technical Content Specialist & Strategist',
+  sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.logrocket],
+};
 
 export function personJsonLd() {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: SITE_NAME,
-    url: SITE_URL,
-    jobTitle: 'Technical Content Specialist & Strategist',
+    ...AUTHOR,
     description:
       'Technical content specialist and strategist for developer tools, focused on content strategy, technical SEO, tutorials and documentation.',
-    sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.logrocket],
   };
 }
 
@@ -80,11 +86,8 @@ export function articleJsonLd(post: BlogPost) {
     '@type': 'Article',
     headline: post.title,
     description: post.excerpt,
-    author: {
-      '@type': 'Person',
-      name: SITE_NAME,
-      url: SITE_URL,
-    },
+    image: postShareImage(post),
+    author: AUTHOR,
     publisher: {
       '@type': 'Person',
       name: SITE_NAME,

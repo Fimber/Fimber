@@ -49,6 +49,11 @@ export function absoluteUrl(path: string): string {
 /** Open Graph / Twitter card image — replace with /images/og-default.png (1200×630) when ready */
 export const DEFAULT_OG_IMAGE = '/images/fimber-elemuwa.webp';
 
+/** Share image for an article: its own cover if set, else the one made by scripts/generate-share-images.ts */
+export function postShareImage(post: { id: string; image?: string }): string {
+  return resolveOgImage(post.image || `/images/share/${post.id}.png`);
+}
+
 export function resolveOgImage(image?: string): string {
   const trimmed = image?.trim();
   if (!trimmed) return absoluteUrl(DEFAULT_OG_IMAGE);
