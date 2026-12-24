@@ -220,3 +220,17 @@ figure:hover .fe-imgpar { filter: none; }
 ::-webkit-scrollbar-track { background: var(--color-ink); }
 ::-webkit-scrollbar-thumb { background: #222; border-radius: 9999px; border: 2px solid var(--color-ink); }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-lime); }
+
+/* Articles are long, so their page scrollbar is wide and bright enough to spot and drag.
+   The browser styles it from body, not html, because body sets overflow-x. */
+html:has(.fe-post) { --sb-track: #1b1b1e; --sb-thumb: #8e8b84; --sb-active: var(--color-lime); }
+html:has(.fe-post[data-theme='light']) { --sb-track: #ede8de; --sb-thumb: #7d796f; --sb-active: #1c1b19; }
+body:has(.fe-post)::-webkit-scrollbar { width: 18px; }
+body:has(.fe-post)::-webkit-scrollbar-track { background: var(--sb-track); }
+body:has(.fe-post)::-webkit-scrollbar-thumb { min-height: 80px; background: var(--sb-thumb); border: 3px solid var(--sb-track); }
+body:has(.fe-post)::-webkit-scrollbar-thumb:hover,
+body:has(.fe-post)::-webkit-scrollbar-thumb:active { background: var(--sb-active); }
+/* Firefox only: elsewhere scrollbar-color would switch off the styles above */
+@supports not selector(::-webkit-scrollbar) {
+  html:has(.fe-post) { scrollbar-width: auto; scrollbar-color: var(--sb-thumb) var(--sb-track); }
+}
