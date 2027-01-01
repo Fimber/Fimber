@@ -13,6 +13,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import sharp from 'sharp';
 import { parseArticle, publishedNewestFirst } from '../src/lib/frontmatter';
+import { findBrowser } from './find-browser';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -60,21 +61,6 @@ document.fonts.ready.then(() => {
 </script>`;
 
 const portrait = `data:image/webp;base64,${base64('public/images/fimber-elemuwa.webp')}`;
-
-function findBrowser(): string {
-  const candidates = [
-    process.env.CHROME_PATH,
-    'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-  ];
-  const found = candidates.find((path) => path && existsSync(path));
-  if (!found) throw new Error('Share images need Chrome or Edge. Install one, or set CHROME_PATH to its location.');
-  return found;
-}
 
 const cards = publishedNewestFirst(
   readdirSync(articlesDir)

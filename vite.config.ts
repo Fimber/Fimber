@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import { vitePrerenderPlugin } from 'vite-prerender-plugin';
-import { readdirSync, readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { parseArticle, publishedNewestFirst } from './src/lib/frontmatter';
 import { readMinutes } from './src/lib/postMeta';
 import type { PostSummary } from './src/types';
@@ -32,6 +32,7 @@ function postSummaries(): Plugin {
       const posts: PostSummary[] = readPublishedPosts().map(({ content, ...post }) => ({
         ...post,
         minutes: readMinutes({ content }),
+        card: existsSync(path.resolve(__dirname, `public/images/cards/${post.id}.webp`)) ? `/images/cards/${post.id}.webp` : undefined,
       }));
       return `export default ${JSON.stringify(posts)}`;
     },

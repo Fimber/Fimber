@@ -281,7 +281,9 @@ export default function HomePage({ posts }: { posts: PostSummary[] }) {
           <div className="grid gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' }}>
             {latest.map((p) => (
               <a key={p.id} href={postPath(p.id)}
-                className="fe-reveal fe-card flex flex-col justify-between gap-8 p-7 box-border border border-paper/15 rounded-3xl bg-card no-underline text-paper">
+                className="fe-reveal fe-card flex flex-col box-border border border-paper/15 rounded-3xl bg-card no-underline text-paper">
+                {p.card && <img src={p.card} alt="" width={1200} height={630} loading="lazy" decoding="async" className="block w-full h-auto" />}
+                <div className="flex flex-col flex-1 justify-between gap-8 p-7">
                 <div>
                   <p className="m-0 mb-2.5 mono text-[13px] !tracking-[0.08em] text-lime">
                     <time dateTime={p.date.slice(0, 10)}>{formatPostDate(p.date)}</time> · {p.minutes} min read
@@ -293,6 +295,7 @@ export default function HomePage({ posts }: { posts: PostSummary[] }) {
                   Read the post
                   <span className="fe-arrow w-9 h-9 rounded-full bg-lime text-ink inline-flex items-center justify-center"><Arrow size={16} /></span>
                 </span>
+                </div>
               </a>
             ))}
           </div>

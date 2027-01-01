@@ -11,7 +11,11 @@ export interface BlogPost {
 }
 
 /** What lists and page heads need. The article text is loaded separately, only on its own page. */
-export type PostSummary = Omit<BlogPost, 'content'> & { minutes: number };
+export type PostSummary = Omit<BlogPost, 'content'> & {
+  minutes: number;
+  /** Illustrated card in public/images/cards, if the article has one */
+  card?: string;
+};
 
 export interface Service {
   num: string;
