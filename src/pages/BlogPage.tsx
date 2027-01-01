@@ -1,9 +1,10 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { PostSummary } from '../types';
 import { postPath } from '../siteConfig';
-import { BLOG_CATEGORIES, BLOG_MARQUEE, CONTACT_EMAIL } from '../data/site';
+import { BLOG_CATEGORIES, BLOG_MARQUEE } from '../data/site';
 import { chars, delay } from '../lib/motion';
 import { categoryFor, formatPostDate } from '../lib/postMeta';
+import SubscribeForm from '../components/SubscribeForm';
 
 interface BlogPageProps {
   posts: PostSummary[];
@@ -36,7 +37,6 @@ const wrap = 'max-w-[1360px] mx-auto px-5 md:px-10 box-border';
 
 export default function BlogPage({ posts }: BlogPageProps) {
   const [cat, setCat] = useState('All');
-  const [email, setEmail] = useState('');
 
   // Your published posts, newest first. The newest one is featured.
   const cards = useMemo<Card[]>(
@@ -60,13 +60,6 @@ export default function BlogPage({ posts }: BlogPageProps) {
   const visible = cards.filter((c) => cat === 'All' || c.category === cat);
   const [featured, ...grid] = visible;
   const n = visible.length;
-
-  const subscribe = (e: FormEvent) => {
-    e.preventDefault();
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Subscribe me to new posts')}&body=${encodeURIComponent(
-      `Please add ${email} to the newsletter.`
-    )}`;
-  };
 
   return (
     <main>
@@ -211,17 +204,7 @@ export default function BlogPage({ posts }: BlogPageProps) {
               New posts,<br />no noise.
             </h2>
           </div>
-          <form onSubmit={subscribe} className="flex flex-col gap-3">
-            <label htmlFor="fe-email" className="mono text-xs">Email address</label>
-            <div className="flex flex-wrap gap-2.5">
-              <input id="fe-email" className="fe-field flex-[1_1_220px] min-h-14 px-5 rounded-full border-[1.5px] border-ink bg-transparent text-ink text-base placeholder:text-ink/70 box-border"
-                type="email" required autoComplete="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <button type="submit"
-                className="fe-btn min-h-14 px-7 rounded-full bg-ink text-paper font-semibold text-base cursor-pointer">
-                Subscribe
-              </button>
-            </div>
-          </form>
+          <SubscribeForm />
         </div>
       </section>
     </main>

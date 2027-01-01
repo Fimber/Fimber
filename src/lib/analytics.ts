@@ -3,6 +3,7 @@
  *
  * Events sent:
  *   generate_lead   contact form submitted (params: found_via, need_length)
+ *   newsletter_signup  blog signup form sent
  *   email_click     any mailto: link
  *   whatsapp_click  any wa.me link
  *   linkedin_click  any linkedin.com link
