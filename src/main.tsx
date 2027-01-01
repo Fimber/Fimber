@@ -12,6 +12,8 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { initClickTracking } from './lib/analytics';
+import { loadArticle } from './lib/articleLoader';
+import { parseRoute } from './lib/routes';
 
 const root = document.getElementById('root')!;
 const app = (
@@ -23,5 +25,13 @@ const app = (
 initClickTracking();
 
 // Hydrate prerendered HTML so CSS intro animations are not restarted when JS loads
-if (root.hasChildNodes()) hydrateRoot(root, app);
-else createRoot(root).render(app);
+function start() {
+  if (root.hasChildNodes()) hydrateRoot(root, app);
+  else createRoot(root).render(app);
+}
+
+// An article page needs its text before hydrating, so the first render matches the prerendered HTML.
+// If that download fails, the prerendered article stays readable as it is.
+const route = parseRoute(window.location.pathname);
+if (route.type === 'post') loadArticle(route.id).then(start, console.error);
+else start();

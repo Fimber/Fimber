@@ -1,20 +1,31 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P8PY10Z2T4"></script>
+    <!-- Google tag (gtag.js). The script itself waits until the page has loaded; events sent before then are queued. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
       gtag('config', 'G-P8PY10Z2T4');
+
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-P8PY10Z2T4';
+          document.head.appendChild(s);
+        }, 1000);
+      });
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fimber Elemuwa</title>
     <meta name="robots" content="index, follow" />
     <meta name="author" content="Fimber Elemuwa" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/favicon-96.png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM site summary" />
     <meta name="theme-color" content="#0b0b0b" />
   </head>

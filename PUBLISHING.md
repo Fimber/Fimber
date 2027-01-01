@@ -50,4 +50,6 @@ Your article starts here, written in Markdown.
 
 The build also makes the image LinkedIn and X show when the article is shared (`public/images/share/`), using the title and first tag. It needs Chrome or Edge installed. Commit the new image and `scripts/share-images.json` with the article.
 
+**Illustrated card (optional).** The blog and home pages show `public/images/cards/<file-name>.webp` above the article's title. Add a design for the article in `scripts/generate-cards.ts`, run `npm run cards`, then commit the image. Without one, the article gets a plain text card.
+
 If something in the details block is wrong, the build stops with a message naming the file and the problem.

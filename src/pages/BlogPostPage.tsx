@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import type { BlogPost } from '../types';
+import type { PostSummary } from '../types';
 import { postPath } from '../siteConfig';
 import { NAV_LINKS } from '../lib/nav';
 import { renderArticle } from '../lib/article';
-import { categoryFor, formatPostDate, readMinutes } from '../lib/postMeta';
+import { categoryFor, formatPostDate } from '../lib/postMeta';
 
 interface BlogPostPageProps {
-  post: BlogPost;
+  post: PostSummary;
+  /** Article text in Markdown. */
+  content: string;
   /** All posts, for "Keep reading". */
-  posts?: BlogPost[];
+  posts?: PostSummary[];
 }
 
-const PORTRAIT = '/images/fimber-portrait.webp';
+const PORTRAIT = '/images/fimber-avatar.webp';
 const SIZES = ['18px', '20px', '22px', '24px'];
 const PREFS_KEY = 'fe-reader';
 
@@ -20,7 +22,7 @@ type Theme = 'dark' | 'light';
 const chip = 'mono text-xs !tracking-[0.08em] px-3 py-[7px] rounded-full';
 const navLink = 'no-underline';
 
-export default function BlogPostPage({ post, posts = [] }: BlogPostPageProps) {
+export default function BlogPostPage({ post, content, posts = [] }: BlogPostPageProps) {
   // Reading preferences: server renders dark / medium, then the saved choice is applied.
   const [theme, setTheme] = useState<Theme>('dark');
   const [size, setSize] = useState(1);
@@ -44,10 +46,10 @@ export default function BlogPostPage({ post, posts = [] }: BlogPostPageProps) {
     }
   };
 
-  const doc = useMemo(() => renderArticle(post.content), [post.content]);
+  const doc = useMemo(() => renderArticle(content), [content]);
   const category = categoryFor(post.tags);
   const extraTags = (post.tags || []).filter((t) => t.toLowerCase() !== category.toLowerCase()).slice(0, 2);
-  const minutes = readMinutes(post);
+  const minutes = post.minutes;
 
   const related = useMemo(
     () =>
@@ -139,7 +141,7 @@ export default function BlogPostPage({ post, posts = [] }: BlogPostPageProps) {
               <p className="mt-6 mb-0 font-read text-[23px] leading-normal text-[var(--muted)] [text-wrap:pretty]">{post.excerpt}</p>
             )}
             <div className="flex flex-wrap items-center gap-4 mt-9 py-5 border-y border-[var(--rule)]">
-              <img src={PORTRAIT} alt="Fimber Elemuwa" className="w-[52px] h-[52px] rounded-full object-cover" style={{ objectPosition: '50% 18%' }} />
+              <img src={PORTRAIT} alt="Fimber Elemuwa" className="w-[52px] h-[52px] rounded-full object-cover" />
               <div className="flex-[1_1_200px]">
                 <p className="m-0 font-semibold">Fimber Elemuwa</p>
                 <p className="m-0 mt-0.5 text-sm text-[var(--muted)]">
@@ -187,7 +189,7 @@ export default function BlogPostPage({ post, posts = [] }: BlogPostPageProps) {
 
         <section aria-label="About the author" className="max-w-[760px] mx-auto mt-12 px-6 box-border">
           <div className="flex flex-wrap gap-6 items-center p-7 rounded-[20px] bg-[var(--surface)]">
-            <img src={PORTRAIT} alt="Fimber Elemuwa" className="w-[88px] h-[88px] rounded-full object-cover" style={{ objectPosition: '50% 18%' }} />
+            <img src={PORTRAIT} alt="Fimber Elemuwa" className="w-[88px] h-[88px] rounded-full object-cover" />
             <div className="flex-[1_1_280px]">
               <p className="m-0 mb-1 mono text-xs text-[var(--muted)]">Written by</p>
               <p className="m-0 mb-2 font-display font-bold text-[22px] tracking-[-0.02em]">Fimber Elemuwa</p>
@@ -208,7 +210,7 @@ export default function BlogPostPage({ post, posts = [] }: BlogPostPageProps) {
               {related.map((p) => (
                 <a key={p.id} href={postPath(p.id)} className="fe-rel flex flex-col gap-3 p-6 rounded-[18px] border border-[var(--rule)] no-underline">
                   <span className="mono text-xs !tracking-[0.08em] text-[var(--accent-ink)]">
-                    {categoryFor(p.tags)} · {readMinutes(p)} min read
+                    {categoryFor(p.tags)} · {p.minutes} min read
                   </span>
                   <span className="font-display font-bold text-[22px] leading-[1.15] tracking-[-0.02em]">{p.title}</span>
                 </a>

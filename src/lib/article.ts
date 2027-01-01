@@ -164,7 +164,11 @@ export function renderArticle(markdown: string): ArticleDoc {
       const quote: string[] = [];
       while (i < lines.length && /^\s*>/.test(lines[i])) quote.push(lines[i++].replace(/^\s*>\s?/, ''));
       const body = quote.join(' ').trim();
-      if (/^\*\*[^*]+\*\*/.test(body)) {
+      // an empty `>` line starts a new paragraph
+      const paras = quote.join('\n').split(/\n\s*\n/).map((p) => p.replace(/\n/g, ' ').trim()).filter(Boolean);
+      if (paras.length > 1) {
+        out.push(`<blockquote>${paras.map((p) => `<p>${inline(p)}</p>`).join('')}</blockquote>`);
+      } else if (/^\*\*[^*]+\*\*/.test(body)) {
         out.push(`<aside class="fe-callout">${INFO_ICON}<p>${inline(body)}</p></aside>`);
       } else {
         out.push(`<blockquote><p>${inline(body)}</p></blockquote>`);
