@@ -61,6 +61,11 @@ function toIso(value: unknown, field: string, file: string): string {
   throw new Error(`${file}: "${field}" must be a date like 2026-12-11`);
 }
 
+/** The Markdown below the details block. */
+export function articleBody(raw: string): string {
+  return raw.replace(FENCE, '').trim();
+}
+
 /** Turns an article file into a post. `id` is the file name without `.md`, used in the URL. */
 export function parseArticle(id: string, raw: string): BlogPost {
   const file = `${id}.md`;
@@ -82,7 +87,7 @@ export function parseArticle(id: string, raw: string): BlogPost {
     id,
     title,
     excerpt: summary,
-    content: raw.slice(match[0].length).trim(),
+    content: articleBody(raw),
     tags,
     image: text('image') || undefined,
     status: draft ? 'draft' : 'published',

@@ -11,10 +11,10 @@ import {
   WORK,
   type WorkItem,
 } from '../data/site';
-import type { BlogPost } from '../types';
+import type { PostSummary } from '../types';
 import { postPath } from '../siteConfig';
 import { chars, delay } from '../lib/motion';
-import { formatPostDate, readMinutes } from '../lib/postMeta';
+import { formatPostDate } from '../lib/postMeta';
 import WorkCard from '../components/WorkCard';
 import ContactForm from '../components/ContactForm';
 
@@ -60,7 +60,7 @@ function Arrow({ down = false, size = 20 }: { down?: boolean; size?: number }) {
 
 const wrap = 'max-w-[1360px] mx-auto px-5 md:px-10 box-border';
 
-export default function HomePage({ posts }: { posts: BlogPost[] }) {
+export default function HomePage({ posts }: { posts: PostSummary[] }) {
   const latest = posts.filter((p) => p.status === 'published').slice(0, 3);
   const base = 0.1;
   const quotes = TESTIMONIALS.length > 0 ? TESTIMONIALS : PLACEHOLDER_QUOTES;
@@ -97,7 +97,14 @@ export default function HomePage({ posts }: { posts: BlogPost[] }) {
               className="fe-pillimg inline-block w-[1.55em] h-[0.7em] ml-[0.14em] rounded-full overflow-hidden bg-[#1A1714] align-baseline"
               style={d(0.3)}
             >
-              <img src={PORTRAIT} alt="" className="block w-[1.55em] h-full object-cover" style={{ objectPosition: '50% 24%' }} />
+              {/* Small crops of PORTRAIT, made for this pill */}
+              <img
+                src="/images/fimber-pill-440.webp"
+                srcSet="/images/fimber-pill-160.webp 160w, /images/fimber-pill-440.webp 440w"
+                sizes="clamp(53px, 14.4vw, 214px)"
+                alt=""
+                className="block w-[1.55em] h-full object-cover"
+              />
             </span>
           </span>
           <span className="fe-mask" aria-hidden>
@@ -111,11 +118,13 @@ export default function HomePage({ posts }: { posts: BlogPost[] }) {
         <div className="fe-grow relative h-px bg-paper/25 mt-12 mb-10" style={d(0.45)} />
 
         <div className="relative grid gap-10 items-center" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))' }}>
-          <p className="fe-fade m-0 font-medium leading-[1.25] tracking-[-0.02em]" style={{ ...d(0.75), fontSize: 'clamp(22px, 2.2vw, 32px)' }}>
+          {/* This text and the badge beside it are the largest things on a phone screen, so they must show on the
+              first paint: they slide but never fade or wait */}
+          <p className="fe-rise m-0 font-medium leading-[1.25] tracking-[-0.02em]" style={{ fontSize: 'clamp(22px, 2.2vw, 32px)' }}>
             I plan and write the content that helps developer tools get found, understood and adopted
             <span className="fe-caret text-lime">_</span>
           </p>
-          <div className="fe-fade flex justify-center" style={d(0.95)}>
+          <div className="fe-rise flex justify-center">
             <div className="fe-float relative w-[168px] h-[168px]">
               <svg className="fe-spin absolute inset-0" width="168" height="168" viewBox="0 0 168 168" aria-hidden>
                 <defs><path id="fe-circ" d="M84,84 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0" /></defs>
@@ -222,7 +231,7 @@ export default function HomePage({ posts }: { posts: BlogPost[] }) {
                   <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden>
                     <path fill="#D4FF3A" d="M0 32V19.2C0 8.6 5.4 2.2 16.2 0l1.6 4.4C12 6.2 9.2 9.6 8.8 14.4H16V32H0zm22 0V19.2C22 8.6 27.4 2.2 38.2 0l1.6 4.4C34 6.2 31.2 9.6 30.8 14.4H38V32H22z" />
                   </svg>
-                  <blockquote className="m-0 mt-6 font-read text-[22px] leading-[1.45] text-[#CFCBC3]">{q.quote}</blockquote>
+                  <blockquote className="m-0 mt-6 text-[22px] leading-[1.45] text-[#CFCBC3]">{q.quote}</blockquote>
                 </div>
                 <figcaption className="flex items-center gap-3.5">
                   {TESTIMONIALS.length ? (
@@ -275,7 +284,7 @@ export default function HomePage({ posts }: { posts: BlogPost[] }) {
                 className="fe-reveal fe-card flex flex-col justify-between gap-8 p-7 box-border border border-paper/15 rounded-3xl bg-card no-underline text-paper">
                 <div>
                   <p className="m-0 mb-2.5 mono text-[13px] !tracking-[0.08em] text-lime">
-                    <time dateTime={p.date.slice(0, 10)}>{formatPostDate(p.date)}</time> · {readMinutes(p)} min read
+                    <time dateTime={p.date.slice(0, 10)}>{formatPostDate(p.date)}</time> · {p.minutes} min read
                   </p>
                   <h3 className="fe-title m-0 mb-3 font-display font-bold text-[26px] leading-[1.12] tracking-[-0.03em]">{p.title}</h3>
                   <p className="m-0 leading-normal text-body line-clamp-3">{p.excerpt}</p>

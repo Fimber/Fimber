@@ -10,6 +10,9 @@ export interface BlogPost {
   updatedAt: string;
 }
 
+/** What lists and page heads need. The article text is loaded separately, only on its own page. */
+export type PostSummary = Omit<BlogPost, 'content'> & { minutes: number };
+
 export interface Service {
   num: string;
   iconName: 'edit' | 'search' | 'code' | 'calendar' | 'book-open';

@@ -1,4 +1,4 @@
-import { BlogPost } from '../types';
+import type { PostSummary } from '../types';
 import { getPostById } from './blogPosts';
 import {
   blogIndexJsonLd,
@@ -85,7 +85,7 @@ function normalizePathname(pathname: string): string {
 }
 
 /** Per-route SEO head — used by prerender and client-side navigation */
-export function resolvePageMeta(pathname: string, posts?: BlogPost[]): PageMeta {
+export function resolvePageMeta(pathname: string, posts?: PostSummary[]): PageMeta {
   const path = normalizePathname(pathname);
   const homeTitle = `${SITE_NAME} — ${SITE_TAGLINE}`;
 

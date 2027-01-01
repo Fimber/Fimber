@@ -1,4 +1,4 @@
-import { BlogPost } from '../types';
+import type { PostSummary } from '../types';
 import { WRITING } from '../data/writing';
 import {
   BLOG_PAGE_DESCRIPTION,
@@ -42,7 +42,7 @@ export function websiteJsonLd() {
   };
 }
 
-export function blogIndexJsonLd(posts: BlogPost[]) {
+export function blogIndexJsonLd(posts: PostSummary[]) {
   const published = posts.filter((post) => post.status === 'published');
   return {
     '@context': 'https://schema.org',
@@ -79,7 +79,7 @@ function toSchemaDate(iso: string): string {
 }
 
 /** Article schema for individual posts (Google rich results / E-E-A-T) */
-export function articleJsonLd(post: BlogPost) {
+export function articleJsonLd(post: PostSummary) {
   const url = absoluteUrl(postPath(post.id));
   return {
     '@context': 'https://schema.org',
@@ -103,7 +103,7 @@ export function articleJsonLd(post: BlogPost) {
   };
 }
 
-export function blogPostingJsonLd(post: BlogPost) {
+export function blogPostingJsonLd(post: PostSummary) {
   return articleJsonLd(post);
 }
 

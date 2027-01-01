@@ -1,12 +1,12 @@
 import { FormEvent, useMemo, useState } from 'react';
-import { BlogPost } from '../types';
+import type { PostSummary } from '../types';
 import { postPath } from '../siteConfig';
 import { BLOG_CATEGORIES, BLOG_MARQUEE, CONTACT_EMAIL } from '../data/site';
 import { chars, delay } from '../lib/motion';
-import { categoryFor, formatPostDate, readMinutes } from '../lib/postMeta';
+import { categoryFor, formatPostDate } from '../lib/postMeta';
 
 interface BlogPageProps {
-  posts: BlogPost[];
+  posts: PostSummary[];
 }
 
 interface Card {
@@ -19,7 +19,7 @@ interface Card {
 }
 
 /** "18 May 2026 · 9 min read" */
-const metaFor = (post: BlogPost) => `${formatPostDate(post.date)} · ${readMinutes(post)} min read`;
+const metaFor = (post: PostSummary) => `${formatPostDate(post.date)} · ${post.minutes} min read`;
 
 function ArrowDisc() {
   return (
@@ -105,10 +105,9 @@ export default function BlogPage({ posts }: BlogPageProps) {
         </p>
         <div className="fe-fade flex items-center gap-3.5 mt-7" style={delay(0.85)}>
           <img
-            src="/images/fimber-portrait.webp"
+            src="/images/fimber-avatar.webp"
             alt="Fimber Elemuwa"
             className="w-14 h-14 rounded-full object-cover border-2 border-lime"
-            style={{ objectPosition: '50% 18%' }}
           />
           <div>
             <p className="m-0 font-semibold">Fimber Elemuwa</p>

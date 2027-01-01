@@ -63,6 +63,7 @@ body {
 
 @keyframes fe-char { from { transform: translateY(115%) rotate(10deg); } to { transform: translateY(0) rotate(0); } }
 @keyframes fe-fade { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes fe-rise { from { transform: translateY(24px); } to { transform: none; } }
 @keyframes fe-marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes fe-spin { to { transform: rotate(360deg); } }
 @keyframes fe-pulse { 0% { box-shadow: 0 0 0 0 rgba(212,255,58,.55); } 100% { box-shadow: 0 0 0 12px rgba(212,255,58,0); } }
@@ -94,6 +95,7 @@ figure:hover .fe-imgpar { filter: none; }
 .fe-char:hover { transform: translateY(-8%) rotate(-4deg); }
 
 .fe-fade { animation: fe-fade 1s cubic-bezier(.16,.84,.12,1) both; }
+.fe-rise { animation: fe-rise 1s cubic-bezier(.16,.84,.12,1) both; }
 .fe-in { animation: fe-fade .8s cubic-bezier(.16,.84,.12,1) both; }
 .fe-marq { animation: fe-marq 40s linear infinite; }
 .fe-marq-rev { animation: fe-marq 52s linear infinite reverse; }
