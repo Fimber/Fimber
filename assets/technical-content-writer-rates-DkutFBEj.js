@@ -186,7 +186,7 @@ These are my own prices. I’m not one of the 15 sellers above.
 | Technical writing | From $2,000 | Four pieces, up to two with tested code |
 | Writing and editorial | From $3,500 | Six pieces, up to three with tested code, plus all the editorial support |
 
-Each piece runs up to 2,000 words and includes more than two revision rounds. You pay after I deliver, for both one-off work and monthly plans.
+Each piece runs up to 2,000 words and includes three revision rounds. You pay after I deliver, for both one-off work and monthly plans.
 
 ## How to check a quote
 
