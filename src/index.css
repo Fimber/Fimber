@@ -200,6 +200,7 @@ figure:hover .fe-imgpar { filter: none; }
 .fe-prose code { font-family: var(--font-mono); font-size: .84em; padding: .12em .36em; border-radius: 6px; background: var(--code-inline); }
 .fe-prose blockquote { margin: 0 0 1.4em; padding: .2em 0 .2em 1em; border-left: 4px solid var(--color-lime); font-style: italic; font-size: 1.2em; line-height: 1.5; }
 .fe-prose blockquote p { margin: 0; }
+.fe-prose blockquote p + p { margin-top: .6em; }
 .fe-prose .fe-callout { margin: 0 0 1.6em; padding: 1em 1.2em; border-radius: 14px; background: var(--callout); display: flex; gap: 14px; font-family: var(--font-sans); font-size: .86em; line-height: 1.6; }
 .fe-prose .fe-callout svg { flex: none; margin-top: 2px; }
 .fe-prose .fe-callout p { margin: 0; }
