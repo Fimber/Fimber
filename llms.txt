@@ -5,6 +5,7 @@
 ## Main pages
 
 - [Portfolio home](https://fimberelemuwa.com/): Services, selected work with results, testimonials, about, and contact.
+- [Pricing](https://fimberelemuwa.com/pricing): Monthly plans, single pieces and common questions.
 - [Published writing](https://fimberelemuwa.com/writing): Client articles for developer tool companies, grouped by topic.
 - [Technical blog](https://fimberelemuwa.com/blog): Technical articles on B2B SaaS, developer tooling, security, scraping, and content strategy.
 
