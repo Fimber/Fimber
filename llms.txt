@@ -11,6 +11,7 @@
 
 ## Articles
 
+- [Technical content writer rates in 2027: cost per article from 15 sellers](https://fimberelemuwa.com/blog/technical-content-writer-rates): Technical content writer rates start at $300 to $650 per article. Compare 15 published prices by article, word, hour and month, and see what testing adds.
 - [Technical content writer vs technical writer: what 20 job posts and my own work show](https://fimberelemuwa.com/blog/technical-content-writer-vs-technical-writer): Of 20 technical content writer job posts, 14 ask for documentation. See how the two roles differ, what each pays, and which one to hire.
 - [AI agent memory: 4 long-term approaches compared in code](https://fimberelemuwa.com/blog/ai-agent-memory-compared-in-code): I ran one customer conversation through chat replay, a keyed store, Mem0 and Graphiti to see what each agent memory does when a fact changes.
 - [How to get cited by ChatGPT, for developer tools](https://fimberelemuwa.com/blog/how-to-get-cited-by-chatgpt): I ran 20 developer tool prompts in ChatGPT on two days and logged all 142 sources. Here's what got cited, and how to get your docs on the list.
